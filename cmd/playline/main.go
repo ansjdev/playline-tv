@@ -263,7 +263,7 @@ func templateValues(a setup.Answers) map[string]string {
 }
 
 func firewallRules(cfg *config.Config, soloistBin string) (string, []platform.Rule) {
-	ports := platform.Ports{HTTP: cfg.Port, LAN: netinfo.HomeSubnet(netinfo.Interfaces())}
+	ports := platform.Ports{HTTP: cfg.Port, Stretch: cfg.StretchPort, LAN: netinfo.HomeSubnet(netinfo.Interfaces())}
 	switch fw := platform.Firewall(); fw {
 	case "windows":
 		ports.Exe, _ = os.Executable()

@@ -118,6 +118,13 @@ func (s *Server) selfHosts(r *http.Request) []string {
 			hosts = append(hosts, u.Host)
 		}
 	}
+	// the stretched site's port too: a site there would serve itself in a loop
+	stretch := strconv.Itoa(s.d.Config.StretchPort)
+	for _, h := range hosts {
+		if host, p, err := net.SplitHostPort(h); err == nil && p == port && s.d.Config.StretchPort > 0 {
+			hosts = append(hosts, net.JoinHostPort(host, stretch))
+		}
+	}
 	if s.d.Config.Port == 80 {
 		var bare []string
 		for _, h := range hosts {

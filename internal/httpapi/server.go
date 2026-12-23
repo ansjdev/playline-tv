@@ -66,6 +66,9 @@ type Server struct {
 }
 
 // New builds the server. ctx bounds background work started by requests (release, renew).
+// Stretch returns the handler for STRETCH_PORT, with the same collaborators.
+func (s *Server) Stretch() http.Handler { return NewStretch(s.d) }
+
 func New(ctx context.Context, d Deps) *Server {
 	if d.Log == nil {
 		d.Log = func(string, ...any) {}
@@ -140,6 +143,7 @@ func (s *Server) routes() {
 type PublicSettings struct {
 	settings.Settings
 	EffectiveSize float64 `json:"effectiveSize"`
+	StretchPort   int     `json:"stretchPort"` // where the TV opens the site when "stretch" is on
 	SizeMin       float64 `json:"sizeMin"`
 	SizeMax       float64 `json:"sizeMax"`
 	HasHTML       bool    `json:"hasHTML"`
@@ -150,7 +154,7 @@ func (s *Server) publicSettings(v settings.Settings) PublicSettings {
 		v.JamLink = ""
 	}
 	return PublicSettings{Settings: v, EffectiveSize: v.EffectiveSize(), SizeMin: settings.MinSize(v.Mode, v.Position),
-		SizeMax: settings.MaxSize(v.Position), HasHTML: s.d.Config.HasPage()}
+		SizeMax: settings.MaxSize(v.Position), HasHTML: s.d.Config.HasPage(), StretchPort: s.d.Config.StretchPort}
 }
 
 // Status is the server status shown on the TV and in /admin.

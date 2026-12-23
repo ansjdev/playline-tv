@@ -39,7 +39,7 @@ type env struct {
 func setup(t *testing.T, page string) *env {
 	t.Helper()
 	dir := t.TempDir()
-	cfg := &config.Config{DataDir: dir, DeviceName: "Playline (teste)", Port: 8890}
+	cfg := &config.Config{DataDir: dir, DeviceName: "Playline (teste)", Port: 8890, StretchPort: 8891}
 	if page != "" {
 		cfg.PagePath = filepath.Join(dir, "page.html")
 		os.WriteFile(cfg.PagePath, []byte(page), 0o644)

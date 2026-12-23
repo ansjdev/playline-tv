@@ -180,6 +180,23 @@ func Serve(ctx context.Context, o Options) error {
 		IdleTimeout:       2 * time.Minute,
 		BaseContext:       func(net.Listener) context.Context { return ctx }, // streams end with the server
 	}
+	// the stretched site ("Esticar o site"): its own port, so its own origin
+	var stretch *http.Server
+	if sln, err := net.Listen("tcp", ":"+strconv.Itoa(cfg.StretchPort)); err != nil {
+		log("⚠  A porta %d (site esticado) está em uso: \"Esticar o site\" não vai funcionar. Mude STRETCH_PORT em %s.", cfg.StretchPort, cfg.EnvPath)
+	} else {
+		stretch = &http.Server{
+			Handler:           api.Stretch(),
+			ReadHeaderTimeout: 10 * time.Second,
+			IdleTimeout:       2 * time.Minute,
+			BaseContext:       func(net.Listener) context.Context { return ctx },
+		}
+		go func() {
+			if err := stretch.Serve(sln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log("Site esticado parou: %v", err)
+			}
+		}()
+	}
 	banner(o.Log, cfg, addr.url(), o.PasswordSaved)
 	errc := make(chan error, 1)
 	go func() { errc <- srv.Serve(ln) }()
@@ -191,6 +208,9 @@ func Serve(ctx context.Context, o Options) error {
 	sctx, scancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer scancel()
 	srv.Shutdown(sctx)
+	if stretch != nil {
+		stretch.Shutdown(sctx)
+	}
 	if cause := context.Cause(ctx); errors.Is(cause, ErrWatchdog) {
 		return cause
 	}

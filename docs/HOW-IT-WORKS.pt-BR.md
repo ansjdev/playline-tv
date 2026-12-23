@@ -51,11 +51,19 @@ flowchart TB
 | Desenha os QR codes da Jam em SVG | Mostra uma imagem |
 | Confere se um site aceita iframe, sugestões do Google | Tela inicial, painel de ajustes (carregado quando abre) |
 | Ajustes no `settings.json`, mandados por SSE | Aplica como classes no body, sem recarregar |
+| **Esticar o site**: serve o site na `STRETCH_PORT`, põe o `stretch.js` nas páginas dele | Abre o site por essa porta |
 
 O fundo são três camadas pequenas de gradiente ampliadas e movidas só com `transform`, na GPU; ele
 congela com `animation-play-state` sempre que a música não está tocando. A página atualiza 4 vezes
 por segundo e só mexe no DOM no que mudou. Uma vez por minuto ela conta os quadros por um segundo;
 abaixo de 20 fps duas vezes seguidas, o fundo para de vez.
+
+O `stretch.js` procura, nos dois primeiros níveis do body do site, o maior elemento posto com
+`position: absolute/fixed` e um `scale()` igual nos dois eixos que ocupa a largura ou a altura da
+janela: o palco de tamanho fixo. Ele guarda esse tamanho como base (ex.: 1920×1080), deixa o palco
+tão largo ou tão alto quanto o formato da área pede (nunca menor que a base), escala por igual e
+centraliza. Roda depois do tratamento de resize da própria página e de novo sempre que a página
+mexe no palco, e manda um `resize` pra página redistribuir o conteúdo no espaço novo.
 
 ## Play, pause e a reserva
 

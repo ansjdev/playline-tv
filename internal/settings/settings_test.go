@@ -135,6 +135,12 @@ func TestMergeJSON(t *testing.T) {
 	if err := MergeJSON(&s, []byte(`{"size":"big"}`)); err == nil {
 		t.Fatal("wrong type accepted")
 	}
+	if Defaults().Stretch {
+		t.Fatal("stretching starts on")
+	}
+	if err := MergeJSON(&s, []byte(`{"stretch":true}`)); err != nil || !s.Stretch {
+		t.Fatalf("stretch not merged: %v %+v", err, s)
+	}
 }
 
 func TestNewPositionOrModeStartsAtTheMinimumSize(t *testing.T) {

@@ -193,7 +193,7 @@ func (s *Service) CheckFrame(ctx context.Context, raw string, selfHosts []string
 	req.Header.Set("User-Agent", "Mozilla/5.0 (playline-tv frame check)")
 	client := *s.Client
 	if !s.allowLocal {
-		client.Transport = noLocal(client.Transport)
+		client.Transport = NoLocal(client.Transport)
 	}
 	client.CheckRedirect = func(r *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {
@@ -203,7 +203,7 @@ func (s *Service) CheckFrame(ctx context.Context, raw string, selfHosts []string
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		if errors.Is(err, errLocal) {
+		if errors.Is(err, ErrLocal) {
 			return FrameCheck{OK: true, URL: u, Reason: "endereço local: não deu pra conferir"}
 		}
 		var ne net.Error
@@ -219,12 +219,13 @@ func (s *Service) CheckFrame(ctx context.Context, raw string, selfHosts []string
 	return FrameCheck{OK: true, URL: u}
 }
 
-var errLocal = errors.New("endereço local")
+// ErrLocal is the dial error for this machine's own and link-local addresses.
+var ErrLocal = errors.New("endereço local")
 
-// noLocal makes the site check refuse to connect to this machine or link-local addresses (even
-// after a redirect): it fetches what someone typed, so it must not become a way into local
-// services such as the Soloist's API.
-func noLocal(rt http.RoundTripper) http.RoundTripper {
+// NoLocal makes a transport refuse to connect to this machine or link-local addresses (even
+// after a redirect): the site check and the stretched site fetch what someone typed, so they must
+// not become a way into local services such as the Soloist's API.
+func NoLocal(rt http.RoundTripper) http.RoundTripper {
 	if rt == nil {
 		rt = http.DefaultTransport
 	}
@@ -241,7 +242,7 @@ func noLocal(rt http.RoundTripper) http.RoundTripper {
 			}
 			ip := net.ParseIP(host)
 			if ip == nil || ip.IsLoopback() || ip.IsUnspecified() || ip.IsLinkLocalUnicast() || ip.IsMulticast() {
-				return errLocal
+				return ErrLocal
 			}
 			return nil
 		}}

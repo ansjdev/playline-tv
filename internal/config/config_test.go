@@ -161,3 +161,18 @@ func TestPasswordFromEnvironmentWinsAndIsMarked(t *testing.T) {
 		t.Fatalf("the file changed: %v", got)
 	}
 }
+
+func TestStretchPort(t *testing.T) {
+	c, err := Load(t.TempDir(), env(map[string]string{"PORT": "8888"}))
+	if err != nil || c.StretchPort != 8889 {
+		t.Fatalf("default: %v %d", err, c.StretchPort)
+	}
+	if c, err := Load(t.TempDir(), env(map[string]string{"STRETCH_PORT": "9000"})); err != nil || c.StretchPort != 9000 {
+		t.Fatalf("chosen: %v %+v", err, c)
+	}
+	for _, v := range []string{"8080", "9123", "abc"} {
+		if _, err := Load(t.TempDir(), env(map[string]string{"STRETCH_PORT": v})); err == nil {
+			t.Errorf("STRETCH_PORT=%s accepted", v)
+		}
+	}
+}

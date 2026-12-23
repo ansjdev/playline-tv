@@ -49,11 +49,19 @@ flowchart TB
 | Draws the Jam QR codes as SVG | Shows an image |
 | Checks if a site can be framed, Google suggestions | Start screen, settings panel (loaded on demand) |
 | Settings in `settings.json`, pushed by SSE | Applies them as body classes, no reload |
+| **Stretch the site**: serves the site on `STRETCH_PORT`, adds `stretch.js` to its pages | Opens the site through that port |
 
 The background is three tiny gradient layers scaled up and moved with `transform` only, on the
 GPU; it is frozen with `animation-play-state` whenever the music is not playing. The page refreshes
 4 times a second and touches the DOM only for what changed. Once a minute it counts frames for a
 second; below 20 fps twice in a row, the background stops moving for good.
+
+`stretch.js` looks, among the first two levels of the site's body, for the largest element placed
+with `position: absolute/fixed` and an even `scale()` that fills the window's width or height: the
+fixed-size stage. It keeps its size as the base (say 1920×1080), makes it as wide or as tall as the
+area's shape asks (never smaller than the base), scales it evenly and centers it. It runs after the
+page's own resize handler and again whenever the page moves the stage, and it sends one `resize`
+so the page lays its contents out for the new room.
 
 ## Play, pause and the reserve
 

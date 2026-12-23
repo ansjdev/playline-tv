@@ -4,6 +4,7 @@ import { ColorPicker, DEFAULT } from './colors';
 import { lineAt } from './lyrics';
 import { layoutOf } from './layout';
 import { parseMarks, wallRanges } from './live-player';
+import { siteSrc } from './page';
 import { fmt, Timeline } from './timeline';
 
 const pb = (over: Partial<Playback>): Playback => ({
@@ -113,7 +114,8 @@ describe('live player wall map', () => {
 describe('layoutOf', () => {
   const s = {
     page: '', siteUrl: '', interactive: false, position: 'bottom', mode: 'full', size: 0, lyrics: true, jam: true,
-    jamLink: '', idleReleaseMin: 30, effectiveSize: 9, sizeMin: 7.5, sizeMax: 20, hasHTML: false,
+    jamLink: '', idleReleaseMin: 30, effectiveSize: 9, sizeMin: 7.5, sizeMax: 20, hasHTML: false, stretch: false,
+    stretchPort: 8081,
   } as const;
 
   it('bottom/full: horizontal bar scaled against the minimum', () => {
@@ -127,5 +129,22 @@ describe('layoutOf', () => {
     const l = layoutOf({ ...s, mode: 'hidden', lyrics: false, jam: false });
     expect(l.size).toBe('0rem');
     expect(l.classes).toEqual(['pos-bottom', 'mode-hidden', 'lyrics-off', 'jam-off']);
+  });
+});
+
+describe('siteSrc', () => {
+  const here = { protocol: 'http:', hostname: '192.168.1.10' };
+  const site = { siteUrl: 'https://painel.example.com/tv/?sala=2#a', stretch: false, stretchPort: 8081 };
+
+  it('opens the site straight when stretching is off', () => {
+    expect(siteSrc(site, here)).toBe(site.siteUrl);
+  });
+  it('goes through the stretch port of this address, keeping path, query and hash', () => {
+    expect(siteSrc({ ...site, stretch: true }, here)).toBe('http://192.168.1.10:8081/tv/?sala=2#a');
+    expect(siteSrc({ ...site, stretch: true }, { protocol: 'http:', hostname: '::1' })).toBe('http://[::1]:8081/tv/?sala=2#a');
+  });
+  it('falls back to the site when there is no port or no valid address', () => {
+    expect(siteSrc({ ...site, stretch: true, stretchPort: 0 }, here)).toBe(site.siteUrl);
+    expect(siteSrc({ siteUrl: 'nada', stretch: true, stretchPort: 8081 }, here)).toBe('nada');
   });
 });

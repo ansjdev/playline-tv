@@ -10,6 +10,22 @@ export interface StartScreen {
   handleKey(e: KeyboardEvent): boolean;
 }
 
+/**
+ * Where the TV opens the site: straight from it, or, with "Esticar o site", through Playline on
+ * its own port (another origin than the player's), which adds the stretching to the page.
+ */
+export function siteSrc(s: Pick<Settings, 'siteUrl' | 'stretch' | 'stretchPort'>, here: Pick<Location, 'protocol' | 'hostname'>): string {
+  if (!s.stretch || !s.stretchPort) return s.siteUrl;
+  let u: URL;
+  try {
+    u = new URL(s.siteUrl);
+  } catch {
+    return s.siteUrl;
+  }
+  const host = here.hostname.includes(':') ? `[${here.hostname}]` : here.hostname;
+  return `${here.protocol}//${host}:${s.stretchPort}${u.pathname}${u.search}${u.hash}`;
+}
+
 export class PageView {
   private srcKey = '';
   private frame: HTMLIFrameElement | null = null;
@@ -28,7 +44,7 @@ export class PageView {
     let src = '';
     if (s.page === 'site' && s.siteUrl) {
       kind = 'site';
-      src = s.siteUrl;
+      src = siteSrc(s, location);
     } else if (s.page === 'html' && s.hasHTML) {
       kind = 'html';
       src = '/page';

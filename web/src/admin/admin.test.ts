@@ -17,6 +17,8 @@ const base: Settings = {
   sizeMin: 7.5,
   sizeMax: 20,
   hasHTML: false,
+  stretch: false,
+  stretchPort: 8081,
 };
 
 describe('rows', () => {

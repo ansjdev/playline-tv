@@ -40,6 +40,7 @@ docker compose logs playline   # mostra o endereço e, no primeiro início, a se
 | O quê | Protocolo / porta | Por quê |
 |---|---|---|
 | Página da TV | TCP `PORT` (8080) | A TV abre o player e baixa o som |
+| Site esticado | TCP `STRETCH_PORT` (`PORT`+1, 8081) | Só com **Esticar o site** ligado: a TV abre o site pelo Playline |
 | Descoberta do Spotify Connect | UDP 5353 (mDNS) | O celular acha o aparelho na lista |
 | Conexão do Spotify Connect | TCP, uma porta que o Soloist escolhe a cada início | O celular entrega a sessão pro aparelho. Windows: uma regra pro `soloist.exe`; Linux: TCP só da rede de casa |
 | API do Soloist | TCP `WS_PORT` | **Não libera**: só escuta em `127.0.0.1` |
@@ -59,11 +60,11 @@ Só a rede **Privada / local**, nunca a Pública, nada pra internet.
 
 ```sh
 # ufw
-sudo ufw allow proto tcp to any port 8080 comment "Playline TV"
+sudo ufw allow proto tcp to any port 8080,8081 comment "Playline TV"
 sudo ufw allow proto udp to any port 5353 comment "Playline TV mDNS"
 sudo ufw allow from 192.168.1.0/24 to any port 1024:65535 proto tcp comment "Playline TV Connect"   # a sua rede de casa
 # firewalld
-sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --permanent --add-port=8080/tcp --add-port=8081/tcp
 sudo firewall-cmd --permanent --add-service=mdns
 sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.1.0/24" port port="1024-65535" protocol="tcp" accept'
 sudo firewall-cmd --reload
@@ -90,6 +91,7 @@ processo for morto. Apagar a pasta remove tudo.
 | `ADMIN_PASSWORD` | Senha do `/admin`, só números, de 4 a 8. Vazia = o Playline gera uma de 6 dígitos no primeiro início, mostra e guarda em `playline-data/playline.env` (Docker: no volume `/data`). Apague ela lá pra gerar outra |
 | `DEVICE_NAME` | Nome na lista de aparelhos do Spotify (padrão `Playline`) |
 | `PORT` · `WS_PORT` | Porta da página (8080) · API local do Soloist, nunca aberta pra rede (9123) |
+| `STRETCH_PORT` | Porta do site esticado (**Esticar o site** no `/admin`). Vazio = `PORT`+1 |
 | `BITRATE` | Qualidade do som mandado pra TV, kbit/s (192) |
 | `LAN_IP` · `MDNS_RELAY` | IP da rede de casa (vazio = automático) · repetir o anúncio (`auto`, `on`, `off`) |
 | `AUDIO_DEVICE` | Só Windows: `auto` (procura uma saída virtual pro PC ficar mudo), `padrao` ou o nome da saída |
@@ -103,6 +105,7 @@ escolha **Ajustes**: o mesmo painel abre por cima do player.
 |---|---|
 | Página | Site salvo / HTML do container (se montado) / **Trocar site** volta pra tela inicial |
 | Página interativa | Sim / **Não** (como o "interagir" do OBS: Não = só exibição) |
+| Esticar o site | Sim / **Não**: um site desenhado num tamanho fixo (um painel de 1920×1080 que se escala pra caber) ocupa a área toda em vez de deixar faixas vazias. Área mais larga ganha largura, mais alta (barra do lado, TV em pé) ganha altura; nada distorce |
 | Posição do player | **Embaixo** / Em cima / Esquerda / Direita (esquerda e direita viram coluna) |
 | Modo do player | **Completo** / Uma linha / Sem barra (só o som) |
 | Tamanho | Mínimo = o player completo, passos de 0,5 rem; igual em 1080p e 4K |
@@ -128,6 +131,13 @@ apontar o domínio dele pro seu PC pra chegar na API (DNS rebinding), e a checag
 busca endereços do próprio PC. Sites que proíbem aparecer
 dentro de outra página (`X-Frame-Options`, `frame-ancestors`) não podem ser exibidos; o Playline
 confere isso antes de salvar.
+
+**Esticar o site** serve o site salvo pelo Playline na `STRETCH_PORT` e põe nas páginas dele um
+script pequeno que acha o palco de tamanho fixo e muda o formato dele. Essa porta é outra origem,
+diferente da do player: o site continua sem alcançar o player, o armazenamento e a API, e o cookie
+de sessão do Playline é tirado de tudo que vai pra ele. As regras do próprio site continuam valendo
+(um que recusa iframe continua recusado), endereços do próprio PC nunca são buscados, e sites que
+já acompanham a janela ficam como estão.
 
 ## Por que Soloist e captura de som
 
