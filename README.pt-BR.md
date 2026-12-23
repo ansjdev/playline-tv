@@ -14,18 +14,14 @@ letra sincronizada e o QR code da sua Jam.
 Feito pra TVs que não rodam dois apps ao mesmo tempo: a página e a música saem de uma aba só do
 navegador.
 
-![Player embaixo, sobre um mapa de vento](docs/images/player-bottom.jpg)
+![Player embaixo, sobre um artigo da Wikipedia](docs/images/player-bottom.jpg)
 
-| Player em cima | Player na direita |
+| Player na esquerda | Uma linha |
 |---|---|
-| ![Player em cima](docs/images/player-top.jpg) | ![Player na direita](docs/images/player-right.jpg) |
-| **Player na esquerda** | **Uma linha** |
 | ![Player na esquerda](docs/images/player-left.jpg) | ![Uma linha embaixo](docs/images/one-line-bottom.jpg) |
-| **Uma linha do lado (trilho)** | |
-| ![Uma linha do lado](docs/images/one-line-side.jpg) | |
 
-Sites nas imagens: Windy, Wikipedia, NASA Eyes e Kaspersky Cybermap. A música foi simulada pras
-imagens e as linhas de letra são ilustrativas. As capas dos álbuns pertencem aos seus donos.
+Sites nas imagens: Wikipedia, Kaspersky Cybermap e Windy. A música foi simulada pras imagens. As
+capas dos álbuns e a letra pertencem aos seus donos.
 
 ## Início rápido
 

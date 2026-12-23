@@ -13,18 +13,14 @@ synced lyrics and the QR code of your Jam.
 
 Made for TVs that cannot run two apps at once: the page and the music come from one browser tab.
 
-![Player at the bottom, over a wind map](docs/images/player-bottom.jpg)
+![Player at the bottom, over a Wikipedia article](docs/images/player-bottom.jpg)
 
-| Player on top | Player on the right |
+| Player on the left | One line |
 |---|---|
-| ![Player on top](docs/images/player-top.jpg) | ![Player on the right](docs/images/player-right.jpg) |
-| **Player on the left** | **One line** |
 | ![Player on the left](docs/images/player-left.jpg) | ![One line at the bottom](docs/images/one-line-bottom.jpg) |
-| **One line on the side (rail)** | |
-| ![One line on the side](docs/images/one-line-side.jpg) | |
 
-Sites shown: Windy, Wikipedia, NASA Eyes and Kaspersky Cybermap. The song is simulated for the
-pictures and its lyric lines are placeholders. The album covers belong to their owners.
+Sites shown: Wikipedia, Kaspersky Cybermap and Windy. The song is simulated for the pictures. The
+album covers and the lyrics belong to their owners.
 
 ## Quick start
 
