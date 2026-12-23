@@ -40,6 +40,10 @@ flowchart TB
 6. O **estado** (faixa, posição, pausa, volume) vem do WebSocket local do Soloist e chega na TV por
    Server-Sent Events. A TV converte o que está tocando de volta pro `X-Wall`, então a barra de
    progresso, a letra e as cores acompanham o som que você ouve, não o servidor.
+   A **próxima música** vem da fila do Soloist: o Playline pede ela (`get_queue`) quando um
+   celular conecta e quando a faixa troca, e o Soloist também manda `queue_changed` sozinho. Como
+   a TV toca alguns segundos atrás, logo depois de uma troca ela mostra como "a seguir" a música
+   atual do Soloist, até o som alcançar.
 
 ## Servidor e TV
 

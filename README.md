@@ -13,6 +13,19 @@ synced lyrics and the QR code of your Jam.
 
 Made for TVs that cannot run two apps at once: the page and the music come from one browser tab.
 
+![Player at the bottom, over a wind map](docs/images/player-bottom.jpg)
+
+| Player on top | Player on the right |
+|---|---|
+| ![Player on top](docs/images/player-top.jpg) | ![Player on the right](docs/images/player-right.jpg) |
+| **Player on the left** | **One line** |
+| ![Player on the left](docs/images/player-left.jpg) | ![One line at the bottom](docs/images/one-line-bottom.jpg) |
+| **One line on the side (rail)** | |
+| ![One line on the side](docs/images/one-line-side.jpg) | |
+
+Sites shown: Windy, Wikipedia, NASA Eyes and Kaspersky Cybermap. The song is simulated for the
+pictures and its lyric lines are placeholders. The album covers belong to their owners.
+
 ## Quick start
 
 | Windows (PC) | Linux (PC) | Docker (server) |
@@ -106,9 +119,10 @@ arrow on the player and choose **Ajustes**: the same panel opens over the player
 | Interactive page | Yes / **No** (like OBS "interact": No = display only) |
 | Stretch the site | Yes / **No**: a site drawn at a fixed size (a 1920×1080 dashboard that scales itself to fit) fills the whole area instead of leaving empty bands. Wider areas get more width, taller ones (side bar, portrait TV) more height; nothing is distorted |
 | Player position | **Bottom** / Top / Left / Right (left and right become a column) |
-| Player mode | **Full** / One line / No bar (sound only) |
+| Player mode | **Full** / One line / No bar (sound only). One line on the left or right is a thin rail as wide as the cover, with the song standing up |
 | Size | Minimum = the full player, steps of 0.5 rem; same look in 1080p and 4K |
 | Lyrics · Jam | **On** / Off |
+| Up next (A seguir) | **On** / Off: the next song in the queue, in place of the right lyrics column (under the lyrics in a side column, at the end of the bar in One line, at the foot of the rail) |
 | Free the device when idle | 15 / **30** / 60 min / never |
 
 ## Custom HTML and security

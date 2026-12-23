@@ -8,12 +8,12 @@ import type { Playback, RGB, Settings, Status } from '../shared/types';
 import { ColorPicker } from './colors';
 import { connect } from './events';
 import { watchFps } from './fps';
-import { applyLayout } from './layout';
+import { applyLayout, showsLyrics } from './layout';
 import { LivePlayer } from './live-player';
 import { Lyrics } from './lyrics';
 import { Mp3Player } from './mp3-player';
 import { PageView } from './page';
-import { Timeline } from './timeline';
+import { Timeline, upNextOf } from './timeline';
 import { BarView } from './view';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -110,7 +110,7 @@ connect({
     live = p;
     if (p.track) {
       if (p.track.colors) colorsByUri.set(p.track.uri, p.track.colors);
-      if (settings && settings.lyrics) lyrics.get(p.track.uri); // fetch ahead: the TV is ~6 s behind
+      if (settings && showsLyrics(settings)) lyrics.get(p.track.uri); // fetch ahead: the TV is ~6 s behind
     }
     if (colorsByUri.size > 60) colorsByUri.delete(colorsByUri.keys().next().value as string);
     timeline.note(p, skew);
@@ -134,6 +134,7 @@ function frame(): void {
 
   view.connected(connected, live.active);
   view.track(t, connected);
+  view.upNext(settings && settings.upNext ? upNextOf(t, live) : null);
   view.playing(playing);
   view.statusText(
     status && !status.running ? 'Iniciando o player…' : !connected ? '' : buffering ? 'Carregando o som…' : playing ? 'Tocando na ' + (status ? status.deviceName : 'TV') : 'Pausado',
@@ -141,7 +142,7 @@ function frame(): void {
   view.progress(au.pos, t ? t.durationMs : 0);
   const c = picker.update(now, connected && !!t, t ? colorsByUri.get(t.uri) || t.colors : null);
   if (c) view.colors(c);
-  if (settings && settings.lyrics && settings.mode !== 'hidden' && connected && au.seg) {
+  if (settings && showsLyrics(settings) && connected && au.seg) {
     view.lyrics(au.seg.uri, lyrics.get(au.seg.uri), au.pos);
   } else view.lyrics('', null, 0);
 }

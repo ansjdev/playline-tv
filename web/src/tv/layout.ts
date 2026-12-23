@@ -2,7 +2,7 @@
 // layout never reloads the page nor touches the player.
 import type { Settings } from '../shared/types';
 
-const ALL = ['pos-bottom', 'pos-top', 'pos-left', 'pos-right', 'mode-full', 'mode-inline', 'mode-hidden', 'vertical', 'lyrics-off', 'jam-off'];
+const ALL = ['pos-bottom', 'pos-top', 'pos-left', 'pos-right', 'mode-full', 'mode-inline', 'mode-hidden', 'vertical', 'lyrics-off', 'jam-off', 'next-off'];
 
 export interface Layout {
   classes: string[];
@@ -16,11 +16,18 @@ export function layoutOf(s: Settings): Layout {
   if (vertical && s.mode !== 'hidden') classes.push('vertical');
   if (!s.lyrics) classes.push('lyrics-off');
   if (!s.jam) classes.push('jam-off');
+  if (!s.upNext) classes.push('next-off');
   return {
     classes,
     size: s.mode === 'hidden' ? '0rem' : s.effectiveSize + 'rem',
     k: String(s.sizeMin > 0 ? s.effectiveSize / s.sizeMin : 1),
   };
+}
+
+/** Lyrics show in every bar but the thin rail (one line on the side) and no bar at all. */
+export function showsLyrics(s: Settings): boolean {
+  const side = s.position === 'left' || s.position === 'right';
+  return s.lyrics && s.mode !== 'hidden' && !(s.mode === 'inline' && side);
 }
 
 export function applyLayout(s: Settings, body: HTMLElement, root: HTMLElement): void {

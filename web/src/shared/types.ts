@@ -18,6 +18,7 @@ export interface Playback {
   playing: boolean;
   status: 'idle' | 'playing' | 'buffering' | 'paused' | 'stopped' | string;
   track: Track | null;
+  next?: Track | null; // the song after this one, from the Soloist's queue
   positionMs: number;
   positionAt: number;
   speed: number;
@@ -38,6 +39,7 @@ export interface Settings {
   mode: Mode;
   size: number;
   lyrics: boolean;
+  upNext: boolean;
   jam: boolean;
   jamLink: string;
   idleReleaseMin: number;

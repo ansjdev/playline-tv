@@ -13,6 +13,16 @@ export interface Seg {
   from: number; // local time this segment starts to apply
 }
 
+/**
+ * The song the TV will play after the one it is playing. The TV plays a few seconds behind the
+ * Soloist: right after a change, the Soloist's current song is still to come here.
+ */
+export function upNextOf(audible: Track | null, live: Pick<Playback, 'track' | 'next'> | null): Track | null {
+  if (!audible || !live) return null;
+  if (live.track && live.track.uri && live.track.uri !== audible.uri) return live.track;
+  return live.next || null;
+}
+
 export interface Audible {
   track: Track | null;
   pos: number;

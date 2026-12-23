@@ -24,6 +24,9 @@ export class BarView {
   private title = $('title');
   private artist = $('artist');
   private who = $('who');
+  private nextName = $('nextName');
+  private nextArtist = $('nextArtist');
+  private nextArt = $<HTMLImageElement>('nextArt');
   private art = $<HTMLImageElement>('art');
   private status = $('status');
   private tCur = $('tCur');
@@ -51,6 +54,17 @@ export class BarView {
     setText(this.artist, t?.artists || '—');
     const img = t?.cover || BLANK;
     if (this.art.getAttribute('src') !== img) this.art.src = img;
+  }
+
+  /** "A seguir": takes the place of the right lyrics column (or a card in the side column). */
+  upNext(t: Track | null): void {
+    this.bar.classList.toggle('has-next', !!t);
+    if (!t) return;
+    setText(this.nextName, t.name);
+    setText(this.nextArtist, t.artists || '');
+    const img = t.cover || BLANK;
+    if (this.nextArt.getAttribute('src') !== img) this.nextArt.src = img;
+    this.nextArt.classList.toggle('none', !t.cover); // the queue may not have the cover yet
   }
 
   playing(on: boolean): void {

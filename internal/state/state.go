@@ -29,6 +29,37 @@ type Playback struct {
 	PositionAt int64   `json:"positionAt"` // ms, server clock
 	Speed      float64 `json:"speed"`
 	Volume     int     `json:"volume"`
+	Next       *Track  `json:"next"` // the song after this one, from the Soloist's queue; nil if unknown
+
+	upcoming [5]*Track // the first songs of the queue, to pick Next again when the track changes
+}
+
+// SetUpcoming keeps the first songs of the Soloist's queue and picks the next one.
+func (p *Playback) SetUpcoming(list []*Track) {
+	p.upcoming = [5]*Track{}
+	copy(p.upcoming[:], list)
+	p.PickNext()
+}
+
+// PickNext sets Next to the song after the one playing. The queue and the track change come as
+// separate events, in either order: if the queue still lists the song now playing, the next one
+// is the entry after it. An entry without a name (no metadata yet) leaves Next unknown.
+func (p *Playback) PickNext() {
+	p.Next = nil
+	at := 0
+	if p.Track != nil {
+		for i, t := range p.upcoming {
+			if t != nil && t.URI == p.Track.URI {
+				at = i + 1
+				break
+			}
+		}
+	}
+	if at < len(p.upcoming) {
+		if t := p.upcoming[at]; t != nil && t.Name != "" {
+			p.Next = t
+		}
+	}
 }
 
 // Empty is the state with nobody connected.
@@ -113,15 +144,20 @@ func (s *Store) SetColors(uri string, colors [][3]float64) {
 }
 
 func same(a, b Playback) bool {
-	if a.Track != b.Track {
-		if a.Track == nil || b.Track == nil {
-			return false
-		}
-		ta, tb := *a.Track, *b.Track
-		if ta.URI != tb.URI || ta.Name != tb.Name || ta.Cover != tb.Cover || len(ta.Colors) != len(tb.Colors) {
-			return false
-		}
+	if !sameTrack(a.Track, b.Track) || !sameTrack(a.Next, b.Next) {
+		return false
 	}
-	a.Track, b.Track = nil, nil
+	a.Track, b.Track, a.Next, b.Next = nil, nil, nil, nil
+	a.upcoming, b.upcoming = [5]*Track{}, [5]*Track{} // not sent: only Next matters
 	return a == b
+}
+
+func sameTrack(a, b *Track) bool {
+	if a == b {
+		return true
+	}
+	if a == nil || b == nil {
+		return false
+	}
+	return a.URI == b.URI && a.Name == b.Name && a.Artists == b.Artists && a.Cover == b.Cover && len(a.Colors) == len(b.Colors)
 }

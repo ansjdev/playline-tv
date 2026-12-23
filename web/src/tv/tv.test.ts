@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { Playback, RGB } from '../shared/types';
 import { ColorPicker, DEFAULT } from './colors';
 import { lineAt } from './lyrics';
-import { layoutOf } from './layout';
+import { layoutOf, showsLyrics } from './layout';
 import { parseMarks, wallRanges } from './live-player';
 import { siteSrc } from './page';
-import { fmt, Timeline } from './timeline';
+import { fmt, Timeline, upNextOf } from './timeline';
 
 const pb = (over: Partial<Playback>): Playback => ({
   connected: true, active: true, playing: true, status: 'playing', track: null,
@@ -113,7 +113,7 @@ describe('live player wall map', () => {
 
 describe('layoutOf', () => {
   const s = {
-    page: '', siteUrl: '', interactive: false, position: 'bottom', mode: 'full', size: 0, lyrics: true, jam: true,
+    page: '', siteUrl: '', interactive: false, position: 'bottom', mode: 'full', size: 0, lyrics: true, upNext: true, jam: true,
     jamLink: '', idleReleaseMin: 30, effectiveSize: 9, sizeMin: 7.5, sizeMax: 20, hasHTML: false, stretch: false,
     stretchPort: 8081,
   } as const;
@@ -124,6 +124,17 @@ describe('layoutOf', () => {
   it('left/right become a column, except with no bar', () => {
     expect(layoutOf({ ...s, position: 'left' }).classes).toContain('vertical');
     expect(layoutOf({ ...s, position: 'right', mode: 'hidden' }).classes).not.toContain('vertical');
+  });
+  it('the thin rail (one line on the side) and no bar show no lyrics', () => {
+    expect(showsLyrics(s)).toBe(true);
+    expect(showsLyrics({ ...s, position: 'left', mode: 'full' })).toBe(true);
+    expect(showsLyrics({ ...s, position: 'right', mode: 'inline' })).toBe(false);
+    expect(showsLyrics({ ...s, mode: 'hidden' })).toBe(false);
+    expect(showsLyrics({ ...s, lyrics: false })).toBe(false);
+  });
+  it('the next song switches off by class', () => {
+    expect(layoutOf({ ...s, upNext: false }).classes).toContain('next-off');
+    expect(layoutOf(s).classes).not.toContain('next-off');
   });
   it('no bar takes no space; lyrics and jam switch off by class', () => {
     const l = layoutOf({ ...s, mode: 'hidden', lyrics: false, jam: false });
@@ -146,5 +157,20 @@ describe('siteSrc', () => {
   it('falls back to the site when there is no port or no valid address', () => {
     expect(siteSrc({ ...site, stretch: true, stretchPort: 0 }, here)).toBe(site.siteUrl);
     expect(siteSrc({ siteUrl: 'nada', stretch: true, stretchPort: 8081 }, here)).toBe('nada');
+  });
+});
+
+describe('upNextOf', () => {
+  const tr = (uri: string) => ({ uri, name: uri.toUpperCase(), artists: 'X', album: '', cover: '', durationMs: 1 });
+  it('is the queue\'s next song while the TV plays the Soloist\'s current one', () => {
+    expect(upNextOf(tr('a'), { track: tr('a'), next: tr('b') })?.uri).toBe('b');
+  });
+  it('is the Soloist\'s current song while the TV is still a few seconds behind', () => {
+    expect(upNextOf(tr('a'), { track: tr('b'), next: tr('c') })?.uri).toBe('b');
+  });
+  it('is nothing when nothing plays or the queue is unknown', () => {
+    expect(upNextOf(null, { track: tr('a'), next: tr('b') })).toBeNull();
+    expect(upNextOf(tr('a'), { track: tr('a') })).toBeNull();
+    expect(upNextOf(tr('a'), null)).toBeNull();
   });
 });

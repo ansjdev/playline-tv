@@ -14,9 +14,20 @@ import (
 func lum(c [3]float64) float64 { return .299*c[0] + .587*c[1] + .114*c[2] }
 
 func TestWhiteCoverStaysDark(t *testing.T) {
-	c := Tone([3]float64{1, 1, 1})
-	if l := lum(c); l > .39 {
-		t.Fatalf("white cover gave luminance %.2f (too light for white text)", l)
+	for _, gray := range [][3]float64{{1, 1, 1}, {.9, .9, .88}, {.6, .6, .6}} {
+		if l := lum(Tone(gray)); l > .25 {
+			t.Fatalf("gray cover %v gave luminance %.2f (too light over the whole bar)", gray, l)
+		}
+	}
+}
+
+func TestColorfulCoverKeepsItsColor(t *testing.T) {
+	c := Tone([3]float64{.9, .2, .3})
+	if c[0] < .3 || c[0] <= c[1]*2 {
+		t.Fatalf("a red cover lost its color: %v", c)
+	}
+	if mx := max(c[0], c[1], c[2]); mx > .381 {
+		t.Fatalf("color too bright: %v", c)
 	}
 }
 

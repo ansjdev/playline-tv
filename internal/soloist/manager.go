@@ -314,9 +314,18 @@ func (m *Manager) events(ctx context.Context) {
 				continue
 			}
 			var jam string
-			m.o.State.Update(func(p *state.Playback) { jam = Apply(p, msg, time.Now().UnixMilli()) })
+			var askQueue bool
+			m.o.State.Update(func(p *state.Playback) {
+				was, wasIn := trackURI(p), p.Connected
+				jam = Apply(p, msg, time.Now().UnixMilli())
+				askQueue = p.Connected && (!wasIn || trackURI(p) != was)
+			})
 			if jam != "" && m.o.OnJam != nil {
 				m.o.OnJam(jam)
+			}
+			if askQueue {
+				// the Soloist also sends the queue when it changes; asking covers the first song
+				m.send(ctx, map[string]any{"type": "command", "command": "get_queue", "limit": 5})
 			}
 		}
 		m.mu.Lock()
@@ -326,6 +335,13 @@ func (m *Manager) events(ctx context.Context) {
 		m.mu.Unlock()
 		c.CloseNow()
 	}
+}
+
+func trackURI(p *state.Playback) string {
+	if p.Track == nil {
+		return ""
+	}
+	return p.Track.URI
 }
 
 func (m *Manager) send(ctx context.Context, v any) {

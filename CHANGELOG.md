@@ -6,6 +6,36 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
+### Added
+
+- **A seguir** (Up next): the player shows the next song in the queue, with its cover, in place of
+  the right lyrics column. In a side column it is a card under the lyrics; in One line, a short
+  "A SEGUIR song — artist" at the end of the bar. Playline reads it from the Soloist's queue
+  (`get_queue` on connect and on each track change, plus `queue_changed`) and keeps it in step
+  with the sound the TV is playing. A new **A seguir** setting in `/admin` (On by default) turns it
+  off, and the right lyrics column comes back.
+- Screenshots of each display style in the README.
+
+### Changed
+
+- **Uma linha** (One line) with the player on the left or right is now a thin rail, only as wide as
+  the cover (5.5 rem at the smallest size, it was 14): the cover, a thin progress bar, the song
+  standing up on one line ("title · artist") and, at the foot, "A SEGUIR" with the next cover. The
+  rail has no room for lyrics, so the TV does not fetch them there and `/admin` hides **Letra**.
+  Bottom and top are unchanged.
+- A white or black-and-white cover gives a darker background than before: gray colors now stop at
+  a lower brightness, while colorful covers keep their color.
+
+### Fixed
+
+- With the player on the left or right, the animated background fills the whole column. It used to
+  light only a band in the middle and leave the top and bottom black. In the column, the blobs are
+  now sized and moved by the column itself (CSS container units): three tall, slowly turning
+  ellipses that blend all the way down. They still move with `transform` only and stay tiny for the
+  GPU to scale up. The dark veil at the column's ends is lighter.
+
 ## [1.1.0] - 2026-12-23
 
 ### Added
@@ -57,7 +87,8 @@ All notable changes to this project are documented here. The format is based on
 - Background colors fade once per song instead of flashing back and forth.
 - The animated background stops when the music stops.
 
-[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/ansjdev/playline-tv/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/ansjdev/playline-tv/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ansjdev/playline-tv/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ansjdev/playline-tv/releases/tag/v1.0.0
