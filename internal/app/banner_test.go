@@ -1,6 +1,7 @@
 package app
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -10,7 +11,9 @@ import (
 
 func TestPasswordLines(t *testing.T) {
 	big := logx.Big("246813")
-	exe := &config.Config{DataDir: `C:\x\playline-data`, EnvPath: `C:\x\playline-data\playline.env`, AdminPassword: "246813"}
+	// a path of this system: the banner shows only the folder name and the file
+	dir := filepath.Join("x", "playline-data")
+	exe := &config.Config{DataDir: dir, EnvPath: filepath.Join(dir, config.EnvFile), AdminPassword: "246813"}
 	cases := []struct {
 		name      string
 		cfg       config.Config
