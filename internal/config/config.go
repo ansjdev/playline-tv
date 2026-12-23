@@ -37,6 +37,7 @@ type Config struct {
 	PasswordFromEnv   bool // set as an environment variable (the compose .env in Docker), not in the file
 	DeviceName        string
 	Port              int
+	StretchPort       int // the stretched site is served here, on its own origin (default PORT+1)
 	WSPort            int
 	Bitrate           int
 	LanIP             string
@@ -108,6 +109,7 @@ func WriteEnvFile(path string, values map[string]string) error {
 		{"ADMIN_PASSWORD", "Senha do /admin, só números, 4 a 8 dígitos. Vazia = o Playline gera uma e guarda aqui"},
 		{"DEVICE_NAME", "Nome na lista de aparelhos do Spotify"},
 		{"PORT", "Porta que a TV abre (http://<este computador>:PORT)"},
+		{"STRETCH_PORT", "Porta do site esticado (ajuste \"Esticar o site\" no /admin). Vazio = PORT+1; libere no firewall junto com PORT"},
 		{"WS_PORT", "Porta local de controle do Soloist (nunca aberta pra rede)"},
 		{"BITRATE", "Qualidade do som enviado pra TV, em kbit/s"},
 		{"LAN_IP", "IP deste computador na rede de casa (vazio = automático)"},
@@ -206,6 +208,7 @@ func Load(dataDir string, getenv func(string) string) (*Config, error) {
 		SoloistKey:  get("SOLOIST_API_KEY", ""),
 		DeviceName:  get("DEVICE_NAME", "Playline"),
 		Port:        num("PORT", 8080, 1, 65535),
+		StretchPort: num("STRETCH_PORT", 0, 0, 65535),
 		WSPort:      num("WS_PORT", 9123, 1, 65535),
 		Bitrate:     num("BITRATE", 192, 64, 320),
 		LanIP:       get("LAN_IP", ""),
@@ -227,8 +230,17 @@ func Load(dataDir string, getenv func(string) string) (*Config, error) {
 		problems = append(problems, fmt.Sprintf("MDNS_RELAY=%q tem que ser auto, on ou off", c.MDNSRelay))
 		c.MDNSRelay = "auto"
 	}
+	if c.StretchPort == 0 {
+		c.StretchPort = c.Port + 1
+		if c.Port == 65535 {
+			c.StretchPort = c.Port - 1
+		}
+	}
 	if c.Port == c.WSPort {
 		problems = append(problems, "PORT e WS_PORT têm que ser diferentes")
+	}
+	if c.StretchPort == c.Port || c.StretchPort == c.WSPort {
+		problems = append(problems, "STRETCH_PORT tem que ser diferente de PORT e de WS_PORT")
 	}
 
 	pass := get("ADMIN_PASSWORD", "")

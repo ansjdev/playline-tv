@@ -26,6 +26,7 @@ type Settings struct {
 	Page           string  `json:"page"`
 	SiteURL        string  `json:"siteUrl"`
 	Interactive    bool    `json:"interactive"`
+	Stretch        bool    `json:"stretch"`  // serve the site through Playline and stretch its fixed-size stage
 	Position       string  `json:"position"` // bottom, top, left, right
 	Mode           string  `json:"mode"`     // full, inline, hidden
 	Size           float64 `json:"size"`     // rem at 1920x1080; 0 = the minimum for mode+position
@@ -298,7 +299,7 @@ func MergeJSON(s *Settings, body []byte) error {
 	}
 	before := *s
 	known := map[string]any{
-		"page": &s.Page, "siteUrl": &s.SiteURL, "interactive": &s.Interactive, "position": &s.Position,
+		"page": &s.Page, "siteUrl": &s.SiteURL, "interactive": &s.Interactive, "stretch": &s.Stretch, "position": &s.Position,
 		"mode": &s.Mode, "size": &s.Size, "lyrics": &s.Lyrics, "jam": &s.Jam, "jamLink": &s.JamLink,
 		"idleReleaseMin": &s.IdleReleaseMin,
 	}

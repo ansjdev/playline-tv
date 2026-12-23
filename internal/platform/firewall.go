@@ -15,9 +15,26 @@ const RulePrefix = "Playline TV"
 // Ports are what the firewall must let in from the home network.
 type Ports struct {
 	HTTP    int    // the TV page and the audio (TCP)
+	Stretch int    // the stretched site (TCP); 0 = none
 	LAN     string // home network ("192.168.1.0/24"): the Soloist picks a new Connect port on each start
 	Exe     string // playline executable (Windows program rules)
 	Soloist string // soloist executable (Windows program rules)
+}
+
+// tcp lists the TCP ports the TV opens: the page, and the stretched site when there is one.
+func (p Ports) tcp() []string {
+	out := []string{strconv.Itoa(p.HTTP)}
+	if p.Stretch > 0 && p.Stretch != p.HTTP {
+		out = append(out, strconv.Itoa(p.Stretch))
+	}
+	return out
+}
+
+func pageWhat(p Ports) string {
+	if len(p.tcp()) > 1 {
+		return fmt.Sprintf("TCP %d e %d: a TV abre a página, baixa o som e o site esticado", p.HTTP, p.Stretch)
+	}
+	return fmt.Sprintf("TCP %d: a TV abre a página e baixa o som", p.HTTP)
 }
 
 // Rule is one firewall rule, described for people and as a command.
@@ -36,8 +53,8 @@ func WindowsRules(p Ports) []Rule {
 	mdns := RulePrefix + " (descoberta)"
 	conn := RulePrefix + " (Spotify Connect)"
 	rules := []Rule{
-		{page, fmt.Sprintf("TCP %d: a TV abre a página e baixa o som", p.HTTP),
-			add(page, "protocol=TCP", "localport="+strconv.Itoa(p.HTTP), "program="+p.Exe)},
+		{page, pageWhat(p),
+			add(page, "protocol=TCP", "localport="+strings.Join(p.tcp(), ","), "program="+p.Exe)},
 		{mdns, "UDP 5353: o celular acha o aparelho na lista do Spotify",
 			add(mdns, "protocol=UDP", "localport=5353", "program="+p.Exe)},
 	}
@@ -89,8 +106,8 @@ func WindowsRemove() [][]string {
 // UfwRules returns the ufw commands (run with sudo).
 func UfwRules(p Ports) []Rule {
 	rules := []Rule{
-		{"page", fmt.Sprintf("TCP %d: a TV abre a página e baixa o som", p.HTTP),
-			[]string{"ufw", "allow", "proto", "tcp", "to", "any", "port", strconv.Itoa(p.HTTP), "comment", RulePrefix}},
+		{"page", pageWhat(p),
+			[]string{"ufw", "allow", "proto", "tcp", "to", "any", "port", strings.Join(p.tcp(), ","), "comment", RulePrefix}},
 		{"mdns", "UDP 5353: o celular acha o aparelho na lista do Spotify",
 			[]string{"ufw", "allow", "proto", "udp", "to", "any", "port", "5353", "comment", RulePrefix + " mDNS"}},
 	}
@@ -103,9 +120,12 @@ func UfwRules(p Ports) []Rule {
 
 // FirewalldRules returns the firewall-cmd commands (run with sudo).
 func FirewalldRules(p Ports) []Rule {
+	var add []string
+	for _, port := range p.tcp() {
+		add = append(add, "--add-port="+port+"/tcp")
+	}
 	rules := []Rule{
-		{"page", fmt.Sprintf("TCP %d: a TV abre a página e baixa o som", p.HTTP),
-			[]string{"firewall-cmd", "--permanent", "--add-port=" + strconv.Itoa(p.HTTP) + "/tcp"}},
+		{"page", pageWhat(p), append([]string{"firewall-cmd", "--permanent"}, add...)},
 		{"mdns", "UDP 5353: o celular acha o aparelho na lista do Spotify",
 			[]string{"firewall-cmd", "--permanent", "--add-service=mdns"}},
 	}

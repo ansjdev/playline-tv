@@ -47,3 +47,16 @@ func TestLinuxRules(t *testing.T) {
 		t.Fatalf("firewalld: %v", fw)
 	}
 }
+
+func TestStretchPortJoinsThePageRule(t *testing.T) {
+	p := Ports{HTTP: 8080, Stretch: 8081, Exe: `C:\x\playline.exe`}
+	if c := Quote(WindowsRules(p)[0].Command); !strings.Contains(c, "localport=8080,8081") {
+		t.Errorf("windows: %s", c)
+	}
+	if c := strings.Join(UfwRules(p)[0].Command, " "); c != "ufw allow proto tcp to any port 8080,8081 comment Playline TV" {
+		t.Errorf("ufw: %s", c)
+	}
+	if c := strings.Join(FirewalldRules(p)[0].Command, " "); c != "firewall-cmd --permanent --add-port=8080/tcp --add-port=8081/tcp" {
+		t.Errorf("firewalld: %s", c)
+	}
+}

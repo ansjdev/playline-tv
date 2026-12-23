@@ -46,7 +46,7 @@ ENV PLAYLINE_CONTAINER=1 \
     XDG_RUNTIME_DIR=/tmp/playline-runtime
 USER playline
 VOLUME ["/data"]
-EXPOSE 8080
+EXPOSE 8080 8081
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD ["playline", "health"]
 ENTRYPOINT ["playline-entrypoint"]
 CMD ["playline"]

@@ -159,6 +159,10 @@ func Run(ctx context.Context, cfg *config.Config, loadErr error, o Options) []Ch
 		} else {
 			add(Check{"Porta", OK, fmt.Sprintf("%d livre", cfg.Port), ""})
 		}
+		if cfg.StretchPort > 0 && portFree(cfg.StretchPort) != nil {
+			add(Check{"Porta", Warn, fmt.Sprintf("%d (site esticado) em uso por outro programa: \"Esticar o site\" não vai funcionar", cfg.StretchPort),
+				"feche o outro programa ou mude STRETCH_PORT " + envIn(cfg)})
+		}
 	}
 
 	// firewall
@@ -168,7 +172,7 @@ func Run(ctx context.Context, cfg *config.Config, loadErr error, o Options) []Ch
 
 func firewallChecks(ctx context.Context, cfg *config.Config, ifs []netinfo.Iface, home string) []Check {
 	if cfg.InContainer {
-		return []Check{{"Firewall", OK, "no Docker vale o firewall do servidor: libere a porta " + strconv.Itoa(cfg.Port) + "/tcp e 5353/udp nele", ""}}
+		return []Check{{"Firewall", OK, "no Docker vale o firewall do servidor: libere " + tcpPorts(cfg) + " e 5353/udp nele", ""}}
 	}
 	switch runtime.GOOS {
 	case "windows":
@@ -190,9 +194,17 @@ func firewallChecks(ctx context.Context, cfg *config.Config, ifs []netinfo.Iface
 		case "":
 			return []Check{{"Firewall", OK, "nenhum firewall ativo (ufw/firewalld)", ""}}
 		default:
-			return []Check{{"Firewall", Warn, fw + " ativo: confira se a porta " + strconv.Itoa(cfg.Port) + "/tcp e 5353/udp estão liberadas", "playline firewall add"}}
+			return []Check{{"Firewall", Warn, fw + " ativo: confira se " + tcpPorts(cfg) + " e 5353/udp estão liberadas", "playline firewall add"}}
 		}
 	}
+}
+
+// tcpPorts names the TCP ports the TV opens: the page and, when set, the stretched site.
+func tcpPorts(cfg *config.Config) string {
+	if cfg.StretchPort > 0 && cfg.StretchPort != cfg.Port {
+		return fmt.Sprintf("as portas %d/tcp e %d/tcp", cfg.Port, cfg.StretchPort)
+	}
+	return "a porta " + strconv.Itoa(cfg.Port) + "/tcp"
 }
 
 // homeProfile returns the name and profile (Public, Private, Domain) of the home network's

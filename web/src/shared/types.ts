@@ -33,6 +33,7 @@ export interface Settings {
   page: Page;
   siteUrl: string;
   interactive: boolean;
+  stretch: boolean;
   position: Position;
   mode: Mode;
   size: number;
@@ -44,6 +45,7 @@ export interface Settings {
   sizeMin: number;
   sizeMax: number;
   hasHTML: boolean;
+  stretchPort: number;
 }
 
 export interface Status {

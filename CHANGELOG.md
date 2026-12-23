@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-23
+
+### Added
+
+- **Esticar o site** (Stretch the site) in `/admin`: a site drawn at a fixed size, like a
+  1920×1080 dashboard that scales itself to fit, fills the whole area instead of leaving empty
+  bands. Wider areas get more width and taller ones (side bar, portrait TV) more height, with even
+  scaling, so nothing is distorted. Playline serves the site on its own port, `STRETCH_PORT`
+  (default `PORT`+1), which is a separate origin from the player. It adds a small script to the
+  site's pages and never forwards the admin session to the site.
+- `playline firewall add` and `playline doctor` include the stretch port.
+
 ## [1.0.1] - 2026-12-23
 
 ### Fixed
@@ -40,6 +52,7 @@ All notable changes to this project are documented here. The format is based on
 - Background colors fade once per song instead of flashing back and forth.
 - The animated background stops when the music stops.
 
-[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ansjdev/playline-tv/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ansjdev/playline-tv/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ansjdev/playline-tv/releases/tag/v1.0.0

@@ -39,6 +39,7 @@ docker compose logs playline   # shows the address and, on the first start, the 
 | What | Protocol / port | Why |
 |---|---|---|
 | TV page | TCP `PORT` (8080) | The TV opens the player and downloads the sound |
+| Stretched site | TCP `STRETCH_PORT` (`PORT`+1, 8081) | Only with **Stretch the site** on: the TV opens the site through Playline |
 | Spotify Connect discovery | UDP 5353 (mDNS) | Phones find the device in the list |
 | Spotify Connect hand-over | TCP, a port the Soloist picks on each start | The phone hands the session to the device. Windows: a rule for `soloist.exe`; Linux: TCP from the home network only |
 | Soloist API | TCP `WS_PORT` | **Not opened**: it only listens on `127.0.0.1` |
@@ -58,11 +59,11 @@ Only the **Private / local** network, never Public, nothing towards the internet
 
 ```sh
 # ufw
-sudo ufw allow proto tcp to any port 8080 comment "Playline TV"
+sudo ufw allow proto tcp to any port 8080,8081 comment "Playline TV"
 sudo ufw allow proto udp to any port 5353 comment "Playline TV mDNS"
 sudo ufw allow from 192.168.1.0/24 to any port 1024:65535 proto tcp comment "Playline TV Connect"   # your home network
 # firewalld
-sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --permanent --add-port=8080/tcp --add-port=8081/tcp
 sudo firewall-cmd --permanent --add-service=mdns
 sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.1.0/24" port port="1024-65535" protocol="tcp" accept'
 sudo firewall-cmd --reload
@@ -89,6 +90,7 @@ even if the process is killed. Deleting the folder removes every trace.
 | `ADMIN_PASSWORD` | `/admin` password, digits only, 4 to 8. Empty = Playline makes a 6-digit one on the first start, shows it and keeps it in `playline-data/playline.env` (Docker: the `/data` volume). Erase it there to get a new one |
 | `DEVICE_NAME` | Name in Spotify's device list (default `Playline`) |
 | `PORT` · `WS_PORT` | TV page port (8080) · local Soloist API, never opened to the network (9123) |
+| `STRETCH_PORT` | Port of the stretched site (**Stretch the site** in `/admin`). Empty = `PORT`+1 |
 | `BITRATE` | Sound quality sent to the TV, kbit/s (192) |
 | `LAN_IP` · `MDNS_RELAY` | Home network IP (empty = automatic) · repeat the announcement (`auto`, `on`, `off`) |
 | `AUDIO_DEVICE` | Windows only: `auto` (looks for a virtual output so the PC stays silent), `padrao` or an output name |
@@ -102,6 +104,7 @@ arrow on the player and choose **Ajustes**: the same panel opens over the player
 |---|---|
 | Page | Saved site / container HTML (if mounted) / **Trocar site** goes back to the start screen |
 | Interactive page | Yes / **No** (like OBS "interact": No = display only) |
+| Stretch the site | Yes / **No**: a site drawn at a fixed size (a 1920×1080 dashboard that scales itself to fit) fills the whole area instead of leaving empty bands. Wider areas get more width, taller ones (side bar, portrait TV) more height; nothing is distorted |
 | Player position | **Bottom** / Top / Left / Right (left and right become a column) |
 | Player mode | **Full** / One line / No bar (sound only) |
 | Size | Minimum = the full player, steps of 0.5 rem; same look in 1080p and 4K |
@@ -126,6 +129,13 @@ when not interactive it is also `inert`. Every route that changes something need
 name (plus `ALLOWED_HOSTS`), so a website cannot point its own domain at your PC to reach the API
 (DNS rebinding), and the site check never fetches addresses of the PC itself. Sites that forbid being framed (`X-Frame-Options`,
 `frame-ancestors`) cannot be shown; Playline checks this before saving.
+
+**Stretch the site** serves the saved site through Playline on `STRETCH_PORT` and adds a small
+script to its pages that finds the fixed-size stage and reshapes it. That port is another origin
+than the player's: the site still cannot reach the player, the storage or the API, and Playline's
+session cookie is removed from everything sent to it. The site's own rules still apply (one that
+refuses frames stays refused), addresses of the PC itself are never fetched, and sites that
+already follow the window are left as they are.
 
 ## Why the Soloist and audio capture
 

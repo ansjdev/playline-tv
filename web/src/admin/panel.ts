@@ -151,6 +151,15 @@ export function openPanel(o: PanelOptions): PanelHandle {
         hidden: (s) => s.page === '',
         hint: 'Sim: dá pra clicar e navegar no site',
       },
+      {
+        kind: 'choice',
+        label: 'Esticar o site',
+        choices: () => YES_NO,
+        value: (s) => s.stretch,
+        patch: (v) => ({ stretch: v }),
+        hidden: (s) => s.page !== 'site',
+        hint: 'Sim: um site de tamanho fixo ocupa a área toda, sem distorcer',
+      },
       { kind: 'choice', label: 'Posição do player', choices: () => POSITIONS, value: (s) => s.position, patch: (v) => ({ position: v }) },
       { kind: 'choice', label: 'Modo do player', choices: () => MODES, value: (s) => s.mode, patch: (v) => ({ mode: v }) },
       {
