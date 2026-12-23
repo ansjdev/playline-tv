@@ -4,7 +4,7 @@
 # Spotify's official link into /data on the first start and renewed there.
 
 # ---- front (the TV page, /admin, /jam) ----
-FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS web
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS web
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
