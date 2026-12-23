@@ -18,6 +18,11 @@ All notable changes to this project are documented here. The format is based on
   site's pages and never forwards the admin session to the site.
 - `playline firewall add` and `playline doctor` include the stretch port.
 
+### Changed
+
+- The Docker image switches to its `playline` user by number (`USER 1000:1000`), so the host can
+  tell it does not run as root.
+
 ## [1.0.1] - 2026-12-23
 
 ### Fixed
