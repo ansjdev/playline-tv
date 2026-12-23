@@ -88,21 +88,30 @@ jobs:
       - name: Build the executable
         shell: bash
         run: go build -trimpath -o "playline$( [ "$RUNNER_OS" = Windows ] && echo .exe )" ./cmd/playline
+      # Windows has no ffmpeg: the smoke test downloads it like a first run does (pinned
+      # version, SHA-256 checked), and the cache keeps it until internal/fetch/ffmpeg.go changes.
+      - name: ffmpeg (Windows keeps the one Playline downloads)
+        if: runner.os == 'Windows'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/playline-data/bin
+          key: ffmpeg-windows-${{ hashFiles('internal/fetch/ffmpeg.go') }}
       - name: Smoke test (serves the page, answers health, doctor without Spotify)
         shell: bash
         run: |
           set -eu
           export PLAYLINE_DATA="$RUNNER_TEMP/playline-data" PORT=8890 WS_PORT=9124
-          bin=./playline; [ "$RUNNER_OS" = Windows ] && bin=./playline.exe
+          bin=./playline offline=--offline
+          [ "$RUNNER_OS" = Windows ] && bin=./playline.exe offline=
+          trap 'echo "--- serve log"; cat "$RUNNER_TEMP/serve.log"' EXIT
           "$bin" version
-          "$bin" serve --no-soloist --offline > "$RUNNER_TEMP/serve.log" 2>&1 &
-          for i in $(seq 1 30); do "$bin" health && break; sleep 1; done
+          "$bin" serve --no-soloist $offline > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 1 180); do "$bin" health >/dev/null 2>&1 && break; sleep 1; done
           "$bin" health
           curl -fsS http://127.0.0.1:8890/ | grep -q 'id="bar"'
           curl -fsS http://127.0.0.1:8890/admin >/dev/null
           curl -fsS http://127.0.0.1:8890/api/health
           "$bin" doctor --offline --no-soloist || true
-          cat "$RUNNER_TEMP/serve.log"
 
   docker:
     name: Container (hadolint, build, smoke)
@@ -124,7 +133,7 @@ jobs:
         run: |
           set -eu
           docker run -d --name playline --network host -e PORT=8890 -e WS_PORT=9124 playline:ci playline --no-soloist
-          for i in $(seq 1 40); do docker exec playline playline health && break; sleep 1; done
+          for _ in $(seq 1 40); do docker exec playline playline health && break; sleep 1; done
           docker exec playline playline health
           curl -fsS http://127.0.0.1:8890/ >/dev/null
           docker logs playline 2>&1 | grep -q "Senha do admin"
