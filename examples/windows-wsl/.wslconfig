@@ -1,0 +1,7 @@
+# Copy to %UserProfile%\.wslconfig and run `wsl --shutdown`.
+# Mirrored networking puts WSL on the same network as Windows, so phones can find Playline.
+[wsl2]
+networkingMode=mirrored
+
+[experimental]
+hostAddressLoopback=true

@@ -1,0 +1,37 @@
+/* Start screen: a big search field with suggestions, readable from the couch. */
+.start { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, #1b1b1b, #080808 70%); color: #fff; overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+.start-home { width: min(56rem, 90%); display: flex; flex-direction: column; align-items: stretch; gap: 1.2rem; }
+.start-logo { text-align: center; font-size: 3rem; font-weight: 800; letter-spacing: -.03em; margin-bottom: .6rem; }
+.start-input { width: 100%; font: inherit; font-size: 1.6rem; color: #fff; background: #202020; border: 2px solid rgba(255,255,255,.18);
+  border-radius: 999px; padding: .9rem 1.6rem; }
+.start-input:focus, .start-input.focus { outline: none; border-color: #fff; background: #262626; }
+.start-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; max-height: 22rem; overflow: hidden; }
+.start-item { display: flex; align-items: center; gap: 1rem; font-size: 1.35rem; padding: .7rem 1.2rem; border-radius: .9rem;
+  border: 2px solid transparent; cursor: pointer; }
+.start-item.focus, .start-item:hover { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.85); }
+.start-item .icon { width: 1.6rem; text-align: center; color: rgba(255,255,255,.55); font-weight: 700; }
+.start-item.site .icon { color: #1ed760; }
+.start-item .label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.start-item.site .label { font-weight: 700; }
+.start-item .tag { font-size: .85rem; color: #1ed760; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.start-note { min-height: 1.6rem; text-align: center; font-size: 1.15rem; color: #1ed760; }
+.start-note.bad { color: #ff8080; }
+.start-hint { text-align: center; color: rgba(255,255,255,.45); font-size: 1rem; }
+
+.start-google { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
+.start-gbar { flex: none; display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; background: #151515; border-bottom: 1px solid rgba(255,255,255,.12); }
+.start-fixlabel { font-size: 1.1rem; font-weight: 600; white-space: nowrap; }
+.start-fix { flex: 1; min-width: 0; font: inherit; font-size: 1.2rem; color: #fff; background: #222; border: 2px solid rgba(255,255,255,.2);
+  border-radius: .6rem; padding: .45rem .8rem; }
+.start-fix:focus { outline: none; border-color: #fff; }
+.start-back, .start-fixbtn { font: inherit; font-size: 1.1rem; font-weight: 700; color: #fff; background: rgba(255,255,255,.1); border: 2px solid transparent;
+  border-radius: 999px; padding: .5rem 1.2rem; cursor: pointer; }
+.start-fixbtn { background: #1ed760; color: #000; }
+.start-back:focus, .start-fixbtn:focus { outline: none; border-color: #fff; }
+.start-gframe { flex: 1; width: 100%; border: 0; background: #fff; }
+
+.start-pin { display: flex; flex-direction: column; align-items: center; gap: .6rem; font-size: 1.2rem; }
+.start-pin-site { font-size: 1.3rem; font-weight: 700; }
+.start-pin .pin { font-size: 1.2rem; }

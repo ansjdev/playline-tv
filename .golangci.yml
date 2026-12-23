@@ -1,0 +1,51 @@
+# golangci-lint v2. The standard linters, with errcheck relaxed for calls that are best-effort by
+# design (closing readers, writing to a client that may be gone, cleanup that has no fallback).
+version: "2"
+
+linters:
+  default: standard
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprint
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - io.WriteString
+        - io.Copy
+        - (io.Closer).Close
+        - (io.ReadCloser).Close
+        - (io.WriteCloser).Close
+        - (*os.File).Close
+        - (*compress/gzip.Reader).Close
+        - (*compress/gzip.Writer).Close
+        - (*compress/gzip.Writer).Write
+        - (*archive/zip.ReadCloser).Close
+        - (net/http.ResponseWriter).Write
+        - (*net/http.ResponseController).SetWriteDeadline
+        - (*net/http.Server).Shutdown
+        - (*encoding/json.Encoder).Encode
+        - (*net.UDPConn).Close
+        - (*net.UDPConn).WriteToUDP
+        - (syscall.RawConn).Control
+        - syscall.SetsockoptInt
+        - (*github.com/coder/websocket.Conn).CloseNow
+        - (*os/exec.Cmd).Run
+        - (*os.Process).Kill
+        - (*bufio.Reader).ReadString
+        - os.Remove
+        - os.Rename
+        - os.MkdirAll
+        - golang.org/x/sys/windows.CloseHandle
+        - golang.org/x/sys/windows.SetConsoleCP
+        - golang.org/x/sys/windows.SetConsoleOutputCP
+        - golang.org/x/sys/windows.SetConsoleMode
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [errcheck]
+
+formatters:
+  enable:
+    - gofmt

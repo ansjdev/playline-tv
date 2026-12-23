@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Mostrar a Jam na TV · Playline</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<main class="jam">
+  <h1>Mostrar a Jam na TV</h1>
+  <p>O link aparece na TV como QR code, pra todo mundo entrar na sua Jam.</p>
+  <ol>
+    <li>No Spotify, abra a <b>Jam</b> que você criou.</li>
+    <li>Toque em <b>Convidar</b> → <b>Copiar link</b>.</li>
+    <li>Cole aqui embaixo.</li>
+  </ol>
+  <form id="f">
+    <label for="link">Link da Jam</label>
+    <input id="link" type="url" inputmode="url" placeholder="https://spotify.link/…" required autocomplete="off">
+    <button type="submit">Mostrar na TV</button>
+  </form>
+  <button class="secondary" id="clear" type="button">Tirar a Jam da TV</button>
+  <div id="msg" role="status"></div>
+</main>
+<script type="module" src="/src/jam/jam.ts"></script>
+</body>
+</html>

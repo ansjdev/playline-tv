@@ -1,0 +1,15 @@
+# Your own page on the TV: mount it at /config/page.html and choose
+# "Página → HTML do container" in /admin. It runs sandboxed (no access to the player or the API).
+services:
+  playline:
+    image: ghcr.io/ansjdev/playline-tv:latest
+    container_name: playline
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - playline-data:/data
+      - ./page.html:/config/page.html:ro
+
+volumes:
+  playline-data:

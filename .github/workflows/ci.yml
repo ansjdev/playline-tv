@@ -1,0 +1,141 @@
+# Every push to main and every pull request: front, Windows capture helper, Go on Linux AND
+# Windows, the executable smoke test, the container smoke test and the docs mirror check.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Front (tsc, vitest, build, TV budget)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build (fails if the TV page goes over its weight budget)
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 3
+
+  capture:
+    name: Windows capture helper (Rust)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: capture
+      - run: cargo build --release --locked --manifest-path capture/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capture
+          path: capture/target/release/capture.exe
+          retention-days: 3
+
+  go:
+    name: Go (${{ matrix.os }})
+    needs: [web, capture]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+      - uses: actions/download-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: capture
+          path: internal/audio/winhelper
+      - name: ffmpeg (Linux uses the system one)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: latest
+      - run: go test -race -count=1 ./...
+      - name: Build the executable
+        shell: bash
+        run: go build -trimpath -o "playline$( [ "$RUNNER_OS" = Windows ] && echo .exe )" ./cmd/playline
+      - name: Smoke test (serves the page, answers health, doctor without Spotify)
+        shell: bash
+        run: |
+          set -eu
+          export PLAYLINE_DATA="$RUNNER_TEMP/playline-data" PORT=8890 WS_PORT=9124
+          bin=./playline; [ "$RUNNER_OS" = Windows ] && bin=./playline.exe
+          "$bin" version
+          "$bin" serve --no-soloist --offline > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 30); do "$bin" health && break; sleep 1; done
+          "$bin" health
+          curl -fsS http://127.0.0.1:8890/ | grep -q 'id="bar"'
+          curl -fsS http://127.0.0.1:8890/admin >/dev/null
+          curl -fsS http://127.0.0.1:8890/api/health
+          "$bin" doctor --offline --no-soloist || true
+          cat "$RUNNER_TEMP/serve.log"
+
+  docker:
+    name: Container (hadolint, build, smoke)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: playline:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test (empty start shows the start screen, password in the log, health)
+        run: |
+          set -eu
+          docker run -d --name playline --network host -e PORT=8890 -e WS_PORT=9124 playline:ci playline --no-soloist
+          for i in $(seq 1 40); do docker exec playline playline health && break; sleep 1; done
+          docker exec playline playline health
+          curl -fsS http://127.0.0.1:8890/ >/dev/null
+          docker logs playline 2>&1 | grep -q "Senha do admin"
+          docker exec playline sh -c 'pactl info >/dev/null && echo pulseaudio ok'
+          docker exec playline playline doctor --offline --no-soloist || true
+          docker logs playline
+          docker rm -f playline
+
+  docs:
+    name: Docs (both languages in step)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-docs.sh

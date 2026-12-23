@@ -1,0 +1,15 @@
+# Playline inside WSL 2 on Windows, with mirrored networking so the container sees the home
+# network. Copy .wslconfig to %UserProfile%\.wslconfig, run `wsl --shutdown`, then inside Ubuntu
+# (with Docker Engine installed there, not Docker Desktop): docker compose up -d
+services:
+  playline:
+    image: ghcr.io/ansjdev/playline-tv:latest
+    container_name: playline
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    volumes:
+      - playline-data:/data
+
+volumes:
+  playline-data:

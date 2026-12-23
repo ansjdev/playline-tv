@@ -1,0 +1,22 @@
+# Playline TV on a server (Linux, or a VM in bridge mode).
+#   1. cp .env.example .env   and fill SOLOIST_API_KEY (and ADMIN_PASSWORD if you want a fixed one)
+#   2. docker compose up -d
+#   3. open http://<server-ip>:8080 on the TV; settings at /admin (a generated password shows in `docker compose logs playline` on the first start)
+services:
+  playline:
+    image: ghcr.io/ansjdev/playline-tv:latest
+    # build: .            # to build from this folder instead of pulling the image
+    container_name: playline
+    restart: unless-stopped
+    # Spotify Connect finds devices with mDNS on the home network: the container needs the host's
+    # network (a bridge network would hide it). Docker Desktop on Windows/macOS cannot do this:
+    # use the executable there, or WSL with networkingMode=mirrored (see examples/windows-wsl).
+    network_mode: host
+    env_file: .env
+    volumes:
+      - playline-data:/data
+      # Optional: your own page, shown only if you choose it in /admin ("HTML do container").
+      # - ./page.html:/config/page.html:ro
+
+volumes:
+  playline-data:

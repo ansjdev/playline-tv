@@ -1,0 +1,20 @@
+name: Idea / Ideia
+description: Suggest something / Sugira algo
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would it solve? / O que isso resolveria?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you picture it? / Como você imagina?
+  - type: checkboxes
+    id: tv
+    attributes:
+      label: TV first / A TV em primeiro lugar
+      options:
+        - label: It still works with only the remote and keeps the TV page light / Continua funcionando só com o controle e deixa a página da TV leve

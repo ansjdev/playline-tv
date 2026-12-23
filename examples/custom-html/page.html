@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relógio</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0b; color: #fff; font-family: system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #time { font-size: 18vw; font-weight: 800; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #date { font-size: 3vw; color: rgba(255,255,255,.6); margin-top: 1vw; text-transform: capitalize; }
+</style>
+</head>
+<body>
+<div id="time">--:--</div>
+<div id="date"></div>
+<script>
+  // A generic example: a big clock and the date. Runs sandboxed inside Playline.
+  const time = document.getElementById('time');
+  const date = document.getElementById('date');
+  function tick() {
+    const now = new Date();
+    time.textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    date.textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>

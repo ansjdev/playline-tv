@@ -1,0 +1,14 @@
+# Playline on a Linux server (or a VM in bridge mode) in your home network.
+# Put a .env next to this file (copy ../../.env.example) and run: docker compose up -d
+services:
+  playline:
+    image: ghcr.io/ansjdev/playline-tv:latest
+    container_name: playline
+    restart: unless-stopped
+    network_mode: host        # Spotify Connect needs the home network (mDNS)
+    env_file: .env
+    volumes:
+      - playline-data:/data
+
+volumes:
+  playline-data:

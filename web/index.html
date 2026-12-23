@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Playline</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body class="pos-bottom mode-full">
+<main id="stage">
+  <div id="page"></div>
+
+  <section id="bar" class="off" aria-label="Música">
+    <div class="fx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+    <div class="song">
+      <img id="art" alt="">
+      <div class="meta">
+        <div id="title">Ninguém conectado</div>
+        <div id="artist">—</div>
+        <div id="who"></div>
+      </div>
+    </div>
+
+    <div class="lyr" id="lyrL"><div class="cur"></div><div class="nxt"></div></div>
+
+    <div class="center">
+      <div class="playerBox">
+        <div class="statusRow"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="status"></span></div>
+        <div class="progress">
+          <span id="tCur">0:00</span>
+          <div class="track"><div id="fill"></div><div id="knob"><i></i></div></div>
+          <span id="tDur">0:00</span>
+        </div>
+        <button id="btnDisconnect" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 2h2v10h-2zM6.3 5.3l1.4 1.4A7 7 0 1 0 16.3 6.7l1.4-1.4A9 9 0 1 1 6.3 5.3z"/></svg>Desconectar</button>
+      </div>
+      <div id="howto">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1 .25c-2.8-1.7-6.4-2.1-10.6-1.2a.75.75 0 1 1-.3-1.46c4.6-1 8.6-.6 11.7 1.4.35.2.46.67.25 1zm1.47-3.27a.94.94 0 0 1-1.3.3c-3.2-2-8.1-2.55-11.9-1.4a.94.94 0 1 1-.55-1.8c4.35-1.3 9.75-.7 13.45 1.6.44.27.58.85.3 1.3zm.13-3.4C15.25 8.35 8.9 8.14 5.2 9.26a1.13 1.13 0 1 1-.65-2.16c4.25-1.3 11.3-1.05 15.75 1.6a1.13 1.13 0 0 1-1.2 1.93z"/></svg>
+        <div>
+          <div class="big">Toque sua música aqui</div>
+          <div class="sub" id="howtoSub">No Spotify: ícone de aparelhos → <b>Playline</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lyr" id="lyrR"><div class="cur"></div><div class="nxt"></div></div>
+
+    <div class="jamCol">
+      <div id="addJam">
+        <div class="txt">
+          <div class="lbl">Criou uma Jam?</div>
+          <div class="big">Mostre ela aqui</div>
+          <div class="sub">Escaneie e cole o link</div>
+        </div>
+        <img id="qrAdd" class="qr small" alt="">
+      </div>
+      <div id="jam">
+        <div class="txt">
+          <div class="lbl">Jam do Spotify</div>
+          <div class="big">Aponte a câmera</div>
+          <div id="jamText"></div>
+        </div>
+        <img id="qr" class="qr" alt="QR code da Jam">
+      </div>
+    </div>
+  </section>
+</main>
+
+<button id="btnSettings" type="button" hidden>Ajustes</button>
+
+<div id="gate">
+  <h1>Playline</h1>
+  <p>Aperte para ligar o som. O navegador só deixa tocar áudio depois de um clique.</p>
+  <button id="btnStart" type="button" autofocus>Começar</button>
+</div>
+
+<audio id="audio" preload="none"></audio>
+<script type="module" src="/src/tv/main.ts"></script>
+</body>
+</html>

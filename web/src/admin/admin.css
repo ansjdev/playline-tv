@@ -1,0 +1,54 @@
+/* Settings panel: big, high contrast, one setting per row, a focus you can see from the couch.
+   On the TV 1rem = 1/120 of the screen width; on a phone it is the normal 16px. */
+.panel { --green: #1ed760; --line: rgba(255,255,255,.14); --muted: rgba(255,255,255,.62);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; color: #fff; font-size: 1.3rem; }
+.panel *, .panel *::before { box-sizing: border-box; }
+.panel.overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.72); }
+.panel-box { width: 100%; max-width: 56em; background: #141414; border: 1px solid var(--line); border-radius: 1.2em; padding: 1.6em 1.8em;
+  box-shadow: 0 2em 6em rgba(0,0,0,.7); }
+.overlay .panel-box { width: min(62rem, 92vw); max-height: 94vh; overflow: auto; font-size: 1.05rem; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; margin-bottom: 1em; flex-wrap: wrap; }
+.panel h1 { margin: 0; font-size: 1.8em; letter-spacing: -.02em; }
+.panel-help { color: var(--muted); font-size: .85em; }
+
+.rows { display: flex; flex-direction: column; gap: .35em; }
+.row { display: grid; grid-template-columns: minmax(9em, 1fr) auto minmax(10em, 1.4fr) auto; align-items: center; gap: .6em;
+  min-height: 2.9em; padding: .35em .5em .35em 1em; border-radius: .7em; border: 2px solid transparent; outline: none; }
+.row.focus, .row:focus, .row:focus-within { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.85); }
+.row-label { font-weight: 600; }
+.row-value { text-align: center; font-weight: 700; color: #fff; padding: 0 .4em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row.single .arrow { visibility: hidden; }
+.panel button { font: inherit; color: #fff; border: 0; cursor: pointer; }
+.panel button:focus { outline: none; }
+.arrow { width: 2.2em; height: 2.2em; border-radius: 50%; background: rgba(255,255,255,.08); font-size: .9em; }
+.arrow:hover { background: rgba(255,255,255,.18); }
+.row.text { grid-template-columns: minmax(9em, 1fr) minmax(12em, 3.6fr); }
+.row-form { display: flex; gap: .5em; min-width: 0; }
+.row-input { flex: 1; min-width: 0; font: inherit; color: #fff; background: #0c0c0c; border: 1px solid rgba(255,255,255,.25); border-radius: .5em;
+  padding: .45em .7em; }
+.row-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 .12em rgba(30,215,96,.4); }
+.small { background: rgba(255,255,255,.12); border-radius: .5em; padding: 0 1em; font-weight: 600; }
+.row.buttons { display: flex; flex-wrap: wrap; gap: .6em; padding: .8em 0 0; border: 0; background: none; }
+.action { background: rgba(255,255,255,.1); border-radius: 999px; padding: .6em 1.3em; font-weight: 700; border: 2px solid transparent !important; }
+.action:hover { background: rgba(255,255,255,.18); }
+.action:focus { border-color: #fff !important; background: rgba(255,255,255,.18); }
+.action.ghost { margin-top: 1em; background: transparent; color: var(--muted); }
+.toast { min-height: 1.5em; margin: .8em 0 0; color: var(--green); font-weight: 600; }
+.toast.bad { color: #ff7a7a; }
+.panel-status { margin-top: .8em; padding-top: .8em; border-top: 1px solid var(--line); color: var(--muted); font-size: .85em; line-height: 1.6; }
+.st-line.bad { color: #ff7a7a; }
+.st-line.warn { color: #ffcf66; }
+.panel-error { padding: 2em 0; text-align: center; color: var(--muted); }
+
+@media (max-width: 700px) {
+  .panel { font-size: 1.02rem; }
+  .panel-box { border-radius: 0; border: 0; padding: 1.2em 1em; }
+  .row { grid-template-columns: 1fr auto; grid-template-areas: "label label" "prev value" ; }
+  .row.choice { grid-template-columns: 2.4em 1fr 2.4em; grid-template-areas: "label label label" "prev value next"; }
+  .row.choice .row-label { grid-area: label; }
+  .row.choice .arrow:first-of-type { grid-area: prev; }
+  .row.choice .row-value { grid-area: value; }
+  .row.choice .arrow:last-of-type { grid-area: next; }
+  .row.text { grid-template-columns: 1fr; grid-template-areas: none; }
+}

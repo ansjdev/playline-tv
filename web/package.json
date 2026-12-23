@@ -1,0 +1,23 @@
+{
+  "name": "playline-tv-web",
+  "private": true,
+  "type": "module",
+  "description": "Playline TV front: the TV page, the start screen, /admin and /jam. Built into web/dist and embedded in the executable.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/budget.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "jsdom": "^31.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

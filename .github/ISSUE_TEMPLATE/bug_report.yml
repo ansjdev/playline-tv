@@ -1,0 +1,47 @@
+name: Bug report / Problema
+description: Something does not work / Algo não funciona
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Please run `playline doctor` first: it often says exactly what to fix.
+        Obrigado! Rode `playline doctor` antes: muitas vezes ele já diz o que corrigir.
+        **Never paste your SOLOIST_API_KEY or admin password. / Nunca cole a chave do Soloist nem a senha do admin.**
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you run it? / Como você roda?
+      options:
+        - Windows executable / executável
+        - Linux executable / executável
+        - Docker
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versão (`playline version`)
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV model and browser / Modelo da TV e navegador
+      placeholder: Samsung QN90 (Tizen 9), LG webOS 23…
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? What did you expect? / O que aconteceu? O que esperava?
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `playline doctor` / Saída do `playline doctor`
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Log (playline-data/logs/playline.log or `docker compose logs playline`)
+      render: text

@@ -1,0 +1,40 @@
+# ---------------------------------------------------------------------------
+# Secrets: your Soloist API key and admin password live here. Never commit.
+# ---------------------------------------------------------------------------
+.env
+*.env
+!.env.example
+
+# ---------------------------------------------------------------------------
+# Runtime data: created next to the executable (or in the Docker volume).
+# Holds the Spotify Soloist binary, which Spotify does NOT allow redistributing,
+# plus your Spotify session, settings and logs.
+# ---------------------------------------------------------------------------
+playline-data/
+data/
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+/dist/
+/playline
+/playline.exe
+*.exe
+web/dist/*
+!web/dist/.gitkeep
+internal/audio/winhelper/*.exe
+capture/target/
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+node_modules/
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Claude Code settings
+.claude/

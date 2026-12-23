@@ -1,0 +1,22 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+**/node_modules
+web/dist/*
+!web/dist/.gitkeep
+playline-data
+*.env
+.env
+!.env.example
+config.json
+docs
+examples
+tests
+capture/target
+bin
+live
+public
+server.js
+mdns.js
+*.exe
+*.log

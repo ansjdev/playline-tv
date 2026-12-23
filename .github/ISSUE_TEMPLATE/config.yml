@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: How it works / Como funciona
+    url: https://github.com/ansjdev/playline-tv/blob/main/docs/HOW-IT-WORKS.md
+    about: Read this before opening an issue / Leia antes de abrir um problema
