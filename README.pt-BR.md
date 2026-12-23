@@ -14,6 +14,19 @@ letra sincronizada e o QR code da sua Jam.
 Feito pra TVs que não rodam dois apps ao mesmo tempo: a página e a música saem de uma aba só do
 navegador.
 
+![Player embaixo, sobre um mapa de vento](docs/images/player-bottom.jpg)
+
+| Player em cima | Player na direita |
+|---|---|
+| ![Player em cima](docs/images/player-top.jpg) | ![Player na direita](docs/images/player-right.jpg) |
+| **Player na esquerda** | **Uma linha** |
+| ![Player na esquerda](docs/images/player-left.jpg) | ![Uma linha embaixo](docs/images/one-line-bottom.jpg) |
+| **Uma linha do lado (trilho)** | |
+| ![Uma linha do lado](docs/images/one-line-side.jpg) | |
+
+Sites nas imagens: Windy, Wikipedia, NASA Eyes e Kaspersky Cybermap. A música foi simulada pras
+imagens e as linhas de letra são ilustrativas. As capas dos álbuns pertencem aos seus donos.
+
 ## Início rápido
 
 | Windows (PC) | Linux (PC) | Docker (servidor) |
@@ -107,9 +120,10 @@ escolha **Ajustes**: o mesmo painel abre por cima do player.
 | Página interativa | Sim / **Não** (como o "interagir" do OBS: Não = só exibição) |
 | Esticar o site | Sim / **Não**: um site desenhado num tamanho fixo (um painel de 1920×1080 que se escala pra caber) ocupa a área toda em vez de deixar faixas vazias. Área mais larga ganha largura, mais alta (barra do lado, TV em pé) ganha altura; nada distorce |
 | Posição do player | **Embaixo** / Em cima / Esquerda / Direita (esquerda e direita viram coluna) |
-| Modo do player | **Completo** / Uma linha / Sem barra (só o som) |
+| Modo do player | **Completo** / Uma linha / Sem barra (só o som). Uma linha na esquerda ou direita vira um trilho fino, da largura da capa, com a música em pé |
 | Tamanho | Mínimo = o player completo, passos de 0,5 rem; igual em 1080p e 4K |
 | Letra · Jam | **Ligada** / Desligada |
+| A seguir | **Ligado** / Desligado: a próxima música da fila, no lugar da letra da direita (embaixo da letra na coluna do lado, no fim da barra em Uma linha, no pé do trilho) |
 | Liberar o aparelho parado | 15 / **30** / 60 min / nunca |
 
 ## HTML personalizado e segurança

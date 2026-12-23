@@ -10,6 +10,7 @@ const base: Settings = {
   mode: 'full',
   size: 0,
   lyrics: true,
+  upNext: true,
   jam: true,
   jamLink: '',
   idleReleaseMin: 30,

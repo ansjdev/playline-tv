@@ -171,7 +171,24 @@ export function openPanel(o: PanelOptions): PanelHandle {
         ordered: true,
         hidden: (s) => s.mode === 'hidden',
       },
-      { kind: 'choice', label: 'Letra', choices: () => ON_OFF, value: (s) => s.lyrics, patch: (v) => ({ lyrics: v }) },
+      {
+        kind: 'choice',
+        label: 'Letra',
+        choices: () => ON_OFF,
+        value: (s) => s.lyrics,
+        patch: (v) => ({ lyrics: v }),
+        // the thin rail (one line on the side) has no room for lyrics
+        hidden: (s) => s.mode === 'hidden' || (s.mode === 'inline' && (s.position === 'left' || s.position === 'right')),
+      },
+      {
+        kind: 'choice',
+        label: 'A seguir',
+        choices: () => ON_OFF,
+        value: (s) => s.upNext,
+        patch: (v) => ({ upNext: v }),
+        hidden: (s) => s.mode === 'hidden',
+        hint: 'A próxima música da fila, no lugar da letra da direita',
+      },
       { kind: 'choice', label: 'Jam', choices: () => ON_OFF, value: (s) => s.jam, patch: (v) => ({ jam: v }) },
       {
         kind: 'text',

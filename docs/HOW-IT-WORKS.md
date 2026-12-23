@@ -38,6 +38,10 @@ flowchart TB
 6. The **state** (track, position, pause, volume) comes from the Soloist's local WebSocket and
    reaches the TV through Server-Sent Events. The TV maps what it is playing back to `X-Wall`, so
    the progress bar, the lyrics and the colors follow the sound you hear, not the server.
+   The **next song** comes from the Soloist's queue: Playline asks for it (`get_queue`) when a
+   phone connects and when the track changes, and the Soloist also sends `queue_changed` on its
+   own. Since the TV plays a few seconds behind, right after a change it shows the Soloist's
+   current song as "next" until the sound catches up.
 
 ## Server and TV
 

@@ -31,6 +31,7 @@ type Settings struct {
 	Mode           string  `json:"mode"`     // full, inline, hidden
 	Size           float64 `json:"size"`     // rem at 1920x1080; 0 = the minimum for mode+position
 	Lyrics         bool    `json:"lyrics"`
+	UpNext         bool    `json:"upNext"` // "A seguir": the next song of the queue, under the artist
 	Jam            bool    `json:"jam"`
 	JamLink        string  `json:"jamLink"`
 	IdleReleaseMin int     `json:"idleReleaseMin"` // 0 = never
@@ -38,7 +39,7 @@ type Settings struct {
 
 // Defaults are the settings of a fresh install: the player as it always looked.
 func Defaults() Settings {
-	return Settings{Position: "bottom", Mode: "full", Lyrics: true, Jam: true, IdleReleaseMin: 30}
+	return Settings{Position: "bottom", Mode: "full", Lyrics: true, UpNext: true, Jam: true, IdleReleaseMin: 30}
 }
 
 // MinSize returns the smallest player size (rem) for a mode and position. The full horizontal
@@ -47,7 +48,7 @@ func MinSize(mode, position string) float64 {
 	vertical := position == "left" || position == "right"
 	switch {
 	case mode == "inline" && vertical:
-		return 14
+		return 5.5 // a thin rail, as wide as the cover
 	case mode == "inline":
 		return 3.5
 	case vertical:
@@ -300,7 +301,7 @@ func MergeJSON(s *Settings, body []byte) error {
 	before := *s
 	known := map[string]any{
 		"page": &s.Page, "siteUrl": &s.SiteURL, "interactive": &s.Interactive, "stretch": &s.Stretch, "position": &s.Position,
-		"mode": &s.Mode, "size": &s.Size, "lyrics": &s.Lyrics, "jam": &s.Jam, "jamLink": &s.JamLink,
+		"mode": &s.Mode, "size": &s.Size, "lyrics": &s.Lyrics, "upNext": &s.UpNext, "jam": &s.Jam, "jamLink": &s.JamLink,
 		"idleReleaseMin": &s.IdleReleaseMin,
 	}
 	for k, raw := range patch {

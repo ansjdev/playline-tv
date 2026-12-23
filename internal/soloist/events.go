@@ -19,7 +19,14 @@ type Message struct {
 	Context  *struct {
 		URI string `json:"uri"`
 	} `json:"context"`
-	Message string `json:"message"`
+	Message  string       `json:"message"`
+	Upcoming []QueueEntry `json:"upcoming"` // queue_changed: the next songs, in order
+}
+
+// QueueEntry is one song of the Soloist's play queue.
+type QueueEntry struct {
+	Source string          `json:"source"` // context, queue or autoplay
+	Item   json.RawMessage `json:"item"`
 }
 
 // Position is the Soloist's playback position.
@@ -183,6 +190,16 @@ func Apply(p *state.Playback, m Message, nowMs int64) (jam string) {
 		if m.Volume != nil {
 			p.Volume = int(*m.Volume)
 		}
+	case "queue_changed":
+		list := make([]*state.Track, 0, 5)
+		for _, e := range m.Upcoming {
+			if len(list) == cap(list) {
+				break
+			}
+			list = append(list, ReadItem(e.Item))
+		}
+		p.SetUpcoming(list)
 	}
+	p.PickNext() // the track may have changed
 	return jam
 }

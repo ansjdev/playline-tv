@@ -75,17 +75,21 @@ func FromImage(img image.Image) [][3]float64 {
 	return out
 }
 
-// Tone boosts saturation and keeps brightness between 0.16 and 0.38, so a white cover becomes a
-// dark gray: the background is never light and the text stays readable.
+// Tone boosts saturation and keeps brightness between 0.16 and a ceiling, so the background is
+// never light and the text stays readable. Colorful covers may reach 0.38; grays (a white or a
+// black-and-white cover) stop at 0.24, since a light gray over the whole bar reads as light.
 func Tone(c [3]float64) [3]float64 {
 	m := (c[0] + c[1] + c[2]) / 3
 	var s [3]float64
-	mx := 0.001
+	mx, mn := 0.001, math.Inf(1)
 	for i, v := range c {
 		s[i] = m + (v-m)*1.6
 		mx = math.Max(mx, s[i])
+		mn = math.Min(mn, s[i])
 	}
-	want := math.Min(.38, math.Max(.16, mx*.5))
+	chroma := math.Max(0, mx-math.Max(0, mn)) / mx // 0 = gray, 1 = pure color
+	ceiling := .24 + .14*math.Min(1, chroma/.5)
+	want := math.Min(ceiling, math.Max(.16, mx*.5))
 	for i := range s {
 		s[i] = math.Round(math.Max(0, s[i]/mx*want)*1000) / 1000
 	}

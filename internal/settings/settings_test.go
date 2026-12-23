@@ -59,6 +59,11 @@ func TestValidateClampsSizeAndRejectsBadValues(t *testing.T) {
 	if s.EffectiveSize() != 22 {
 		t.Fatalf("vertical minimum wrong: %v", s.EffectiveSize())
 	}
+	s.Mode, s.Size = "inline", 0
+	s.Validate()
+	if s.EffectiveSize() != 5.5 {
+		t.Fatalf("one line on the side should be a thin rail: %v", s.EffectiveSize())
+	}
 	for _, mutate := range []func(*Settings){
 		func(s *Settings) { s.Position = "middle" },
 		func(s *Settings) { s.Mode = "big" },
@@ -137,6 +142,12 @@ func TestMergeJSON(t *testing.T) {
 	}
 	if Defaults().Stretch {
 		t.Fatal("stretching starts on")
+	}
+	if !Defaults().UpNext {
+		t.Fatal("the next song starts hidden")
+	}
+	if err := MergeJSON(&s, []byte(`{"upNext":false}`)); err != nil || s.UpNext {
+		t.Fatalf("upNext not merged: %v %+v", err, s)
 	}
 	if err := MergeJSON(&s, []byte(`{"stretch":true}`)); err != nil || !s.Stretch {
 		t.Fatalf("stretch not merged: %v %+v", err, s)

@@ -216,3 +216,39 @@ func TestPrepareLeavesTheInstalledBuildAlone(t *testing.T) {
 		t.Fatal("the work folder should be gone")
 	}
 }
+
+func song(uri, name string) string {
+	return `{"uri":"` + uri + `","entity_type":"track","decorations":{"identity":{"name":"` + name + `"},` +
+		`"creators":[{"name":"Artist"}]}}`
+}
+
+func TestApplyQueuePicksTheNextSong(t *testing.T) {
+	p := state.Empty()
+	Apply(&p, msg(t, `{"type":"auth_state","logged_in":true,"is_active":true}`), 1)
+	Apply(&p, msg(t, `{"type":"track_changed","item":`+song("spotify:track:a", "A")+`}`), 1)
+	Apply(&p, msg(t, `{"type":"queue_changed","previous":[],"upcoming":[
+	  {"uid":"1","source":"queue","item":`+song("spotify:track:b", "B")+`},
+	  {"uid":"2","source":"context","item":`+song("spotify:track:c", "C")+`}]}`), 1)
+	if p.Next == nil || p.Next.Name != "B" || p.Next.Artists != "Artist" {
+		t.Fatalf("next after A: %+v", p.Next)
+	}
+	// the track changes before the queue does: the next one is the entry after the new song
+	Apply(&p, msg(t, `{"type":"track_changed","item":`+song("spotify:track:b", "B")+`}`), 1)
+	if p.Next == nil || p.Next.Name != "C" {
+		t.Fatalf("next after B (old queue): %+v", p.Next)
+	}
+	// an entry without metadata leaves the next song unknown instead of skipping it
+	Apply(&p, msg(t, `{"type":"queue_changed","upcoming":[{"uid":"3","source":"autoplay","item":{"uri":"spotify:track:d","decorations":{}}}]}`), 1)
+	if p.Next != nil {
+		t.Fatalf("nameless next shown: %+v", p.Next)
+	}
+	Apply(&p, msg(t, `{"type":"queue_changed","upcoming":[]}`), 1)
+	if p.Next != nil {
+		t.Fatalf("empty queue kept a next song: %+v", p.Next)
+	}
+	Apply(&p, msg(t, `{"type":"queue_changed","upcoming":[{"uid":"4","source":"queue","item":`+song("spotify:track:e", "E")+`}]}`), 1)
+	Apply(&p, msg(t, `{"type":"auth_state","logged_in":false}`), 1)
+	if p.Next != nil {
+		t.Fatalf("logout kept the next song: %+v", p.Next)
+	}
+}
