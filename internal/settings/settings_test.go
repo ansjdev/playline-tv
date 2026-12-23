@@ -136,3 +136,33 @@ func TestMergeJSON(t *testing.T) {
 		t.Fatal("wrong type accepted")
 	}
 }
+
+func TestNewPositionOrModeStartsAtTheMinimumSize(t *testing.T) {
+	cases := []struct {
+		name  string
+		from  Settings
+		patch string
+		want  float64 // effective size after the patch
+	}{
+		{"side to bottom", Settings{Position: "left", Mode: "full", Size: 30}, `{"position":"bottom"}`, MinSize("full", "bottom")},
+		{"bottom to side", Settings{Position: "bottom", Mode: "full", Size: 12}, `{"position":"right"}`, MinSize("full", "right")},
+		{"top to bottom", Settings{Position: "top", Mode: "full", Size: 12}, `{"position":"bottom"}`, MinSize("full", "bottom")},
+		{"full to inline", Settings{Position: "bottom", Mode: "full", Size: 12}, `{"mode":"inline"}`, MinSize("inline", "bottom")},
+		{"size sent with the position", Settings{Position: "left", Mode: "full", Size: 30}, `{"position":"bottom","size":9}`, 9},
+		{"same position kept", Settings{Position: "bottom", Mode: "full", Size: 12}, `{"position":"bottom"}`, 12},
+		{"other field", Settings{Position: "left", Mode: "full", Size: 30}, `{"lyrics":false}`, 30},
+	}
+	for _, c := range cases {
+		s := c.from
+		s.Page, s.IdleReleaseMin = PageNone, 30
+		if err := MergeJSON(&s, []byte(c.patch)); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if err := s.Validate(); err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if got := s.EffectiveSize(); got != c.want {
+			t.Errorf("%s: size %v, want %v", c.name, got, c.want)
+		}
+	}
+}

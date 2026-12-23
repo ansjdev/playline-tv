@@ -288,12 +288,15 @@ func (s *Store) save(v Settings) error {
 	return os.Rename(tmp, s.path)
 }
 
-// MergeJSON applies a partial JSON object (only the fields present) onto s.
+// MergeJSON applies a partial JSON object (only the fields present) onto s. A new position or
+// mode puts the size back to the minimum, unless the patch sets one: a size means the bar's
+// height on top/bottom and its width on the sides, so the old number does not fit the new place.
 func MergeJSON(s *Settings, body []byte) error {
 	var patch map[string]json.RawMessage
 	if err := json.Unmarshal(body, &patch); err != nil {
 		return errors.New("JSON inválido")
 	}
+	before := *s
 	known := map[string]any{
 		"page": &s.Page, "siteUrl": &s.SiteURL, "interactive": &s.Interactive, "position": &s.Position,
 		"mode": &s.Mode, "size": &s.Size, "lyrics": &s.Lyrics, "jam": &s.Jam, "jamLink": &s.JamLink,
@@ -307,6 +310,9 @@ func MergeJSON(s *Settings, body []byte) error {
 		if err := json.Unmarshal(raw, dst); err != nil {
 			return fmt.Errorf("valor inválido para %q", k)
 		}
+	}
+	if _, sized := patch["size"]; !sized && (s.Position != before.Position || s.Mode != before.Mode) {
+		s.Size = 0
 	}
 	return nil
 }

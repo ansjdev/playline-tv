@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+
+- Changing the player's position or mode puts its size back to the minimum. The old size used to
+  carry over: a side bar's width became the height of the bottom bar (up to its maximum), and the
+  bar's contents grew with it and broke the layout.
+
 ## [1.0.0] - 2026-12-23
 
 ### Added
@@ -32,5 +40,6 @@ All notable changes to this project are documented here. The format is based on
 - Background colors fade once per song instead of flashing back and forth.
 - The animated background stops when the music stops.
 
-[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ansjdev/playline-tv/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ansjdev/playline-tv/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ansjdev/playline-tv/releases/tag/v1.0.0
