@@ -127,7 +127,7 @@ jobs:
           awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on' CHANGELOG.md > notes.md
           printf '\n**Docker:** `ghcr.io/%s/playline-tv:%s`\n\nCheck your download against `SHA256SUMS`.\n' "${{ github.repository_owner }}" "$v" >> notes.md
           cat notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           body_path: notes.md
           files: dist/*
