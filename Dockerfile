@@ -12,7 +12,7 @@ COPY web/ ./
 RUN npm run build
 
 # ---- server ----
-FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS server
+FROM --platform=$BUILDPLATFORM golang:1.27-bookworm AS server
 ARG TARGETOS=linux
 ARG TARGETARCH
 ARG TARGETVARIANT
